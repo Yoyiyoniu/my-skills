@@ -1,0 +1,98 @@
+{
+  "proyecto": {
+    "nombre": "Sistema de Biblioteca"
+  },
+  "redaccion": {
+    "humanizer_aplicado": false
+  },
+  "contenido": {
+    "clases": [
+      {
+        "nombre": "Libro",
+        "descripcion": "Material que el Bibliotecario registra en la biblioteca.",
+        "atributos": [
+          "numeroDeInventario : Texto",
+          "titulo : Texto",
+          "autor : Texto [1..*]",
+          "tema : Texto [1..*]"
+        ]
+      },
+      {
+        "nombre": "Usuario",
+        "descripcion": "Persona universitaria que consulta y pide libros.",
+        "atributos": [
+          "nombre : Texto",
+          "esVigente : Booleano"
+        ]
+      },
+      {
+        "nombre": "Estudiante",
+        "descripcion": "Usuario inscrito en el ciclo escolar vigente. Pide 3 libros por 7 días.",
+        "atributos": [
+          "cicloEscolar : Texto"
+        ]
+      },
+      {
+        "nombre": "Docente",
+        "descripcion": "Usuario con derecho a 3 libros por 15 días y una renovación.",
+        "atributos": [
+          "limiteDeRenovacion : Entero"
+        ]
+      },
+      {
+        "nombre": "Prestamo",
+        "descripcion": "Entrega de libros a un Usuario por un plazo.",
+        "atributos": [
+          "fechaDePrestamo : Fecha",
+          "fechaDeVencimiento : Fecha"
+        ],
+        "operaciones": [
+          "renovar(fecha : Fecha)"
+        ]
+      },
+      {
+        "nombre": "Multa",
+        "descripcion": "Adeudo que genera un libro devuelto con vencimiento.",
+        "atributos": [
+          "monto : Dinero",
+          "estaPagada : Booleano"
+        ]
+      }
+    ],
+    "relaciones": [
+      {
+        "de": "Usuario",
+        "a": "Estudiante",
+        "tipo": "generalizacion"
+      },
+      {
+        "de": "Usuario",
+        "a": "Docente",
+        "tipo": "generalizacion"
+      },
+      {
+        "de": "Usuario",
+        "mult_de": "1",
+        "a": "Prestamo",
+        "mult_a": "0..*",
+        "tipo": "asociacion",
+        "nombre": "Solicita"
+      },
+      {
+        "de": "Prestamo",
+        "mult_de": "0..*",
+        "a": "Libro",
+        "mult_a": "1..3",
+        "tipo": "agregacion"
+      },
+      {
+        "de": "Usuario",
+        "mult_de": "1",
+        "a": "Multa",
+        "mult_a": "0..*",
+        "tipo": "asociacion",
+        "nombre": "Debe"
+      }
+    ]
+  }
+}

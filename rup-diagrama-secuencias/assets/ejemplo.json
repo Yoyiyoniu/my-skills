@@ -1,0 +1,120 @@
+{
+  "proyecto": {
+    "nombre": "Sistema de Biblioteca"
+  },
+  "redaccion": {
+    "humanizer_aplicado": false
+  },
+  "contenido": {
+    "caso_de_uso": "Prestar libros",
+    "participantes": [
+      {
+        "nombre": "Bibliotecario",
+        "tipo": "actor"
+      },
+      {
+        "nombre": "GUIPrestarLibro",
+        "tipo": "boundary"
+      },
+      {
+        "nombre": "ControlPrestamo",
+        "tipo": "control"
+      },
+      {
+        "nombre": "Usuario",
+        "tipo": "entity"
+      },
+      {
+        "nombre": "Prestamo",
+        "tipo": "entity"
+      },
+      {
+        "nombre": "Sistema de Inscripción",
+        "tipo": "externo"
+      }
+    ],
+    "subflujos": [
+      {
+        "nombre": "Registrar préstamo",
+        "flujo": "principal",
+        "mensajes": [
+          {
+            "de": "Bibliotecario",
+            "a": "GUIPrestarLibro",
+            "texto": "Registrar préstamo"
+          },
+          {
+            "de": "GUIPrestarLibro",
+            "a": "ControlPrestamo",
+            "texto": "registrarPrestamo(usuario, libros)"
+          },
+          {
+            "de": "ControlPrestamo",
+            "a": "Usuario",
+            "texto": "confirmarVigencia()"
+          },
+          {
+            "de": "Usuario",
+            "a": "Sistema de Inscripción",
+            "texto": "consultarUsuario(usuario)"
+          },
+          {
+            "de": "Sistema de Inscripción",
+            "a": "Usuario",
+            "texto": "datosDelUsuario",
+            "tipo": "respuesta"
+          },
+          {
+            "de": "Usuario",
+            "a": "ControlPrestamo",
+            "texto": "vigencia",
+            "tipo": "respuesta"
+          },
+          {
+            "de": "ControlPrestamo",
+            "a": "ControlPrestamo",
+            "texto": "validarAdeudos()"
+          },
+          {
+            "de": "ControlPrestamo",
+            "a": "Prestamo",
+            "texto": "crear(usuario, libros)",
+            "tipo": "crear"
+          },
+          {
+            "de": "ControlPrestamo",
+            "a": "GUIPrestarLibro",
+            "texto": "prestamo",
+            "tipo": "respuesta"
+          },
+          {
+            "de": "GUIPrestarLibro",
+            "a": "Bibliotecario",
+            "texto": "Mostrar confirmación",
+            "tipo": "respuesta"
+          }
+        ]
+      }
+    ],
+    "relaciones": [
+      {
+        "de": "GUIPrestarLibro",
+        "mult_de": "1",
+        "a": "ControlPrestamo",
+        "mult_a": "1"
+      },
+      {
+        "de": "ControlPrestamo",
+        "mult_de": "1",
+        "a": "Usuario",
+        "mult_a": "0..1"
+      },
+      {
+        "de": "ControlPrestamo",
+        "mult_de": "1",
+        "a": "Prestamo",
+        "mult_a": "0..1"
+      }
+    ]
+  }
+}

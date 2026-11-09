@@ -1,0 +1,73 @@
+{
+  "proyecto": {
+    "nombre": "Sistema de Biblioteca"
+  },
+  "redaccion": {
+    "humanizer_aplicado": false
+  },
+  "contenido": {
+    "clase": "Prestamo",
+    "descripcion": "Ciclo de vida de la entrega de libros a un Usuario.",
+    "estados": [
+      {
+        "nombre": "Activo"
+      },
+      {
+        "nombre": "Renovado"
+      },
+      {
+        "nombre": "Vencido"
+      },
+      {
+        "nombre": "ConAdeudo"
+      },
+      {
+        "nombre": "Devuelto"
+      }
+    ],
+    "inicial": "Activo",
+    "evento_inicial": "registro de préstamo",
+    "finales": [
+      "Devuelto"
+    ],
+    "transiciones": [
+      {
+        "de": "Activo",
+        "a": "Renovado",
+        "evento": "solicitud de renovación",
+        "condicion": "el Usuario es Docente"
+      },
+      {
+        "de": "Activo",
+        "a": "Devuelto",
+        "evento": "devolución de libros"
+      },
+      {
+        "de": "Activo",
+        "a": "Vencido",
+        "evento": "vencimiento del plazo"
+      },
+      {
+        "de": "Renovado",
+        "a": "Devuelto",
+        "evento": "devolución de libros"
+      },
+      {
+        "de": "Renovado",
+        "a": "Vencido",
+        "evento": "vencimiento del plazo"
+      },
+      {
+        "de": "Vencido",
+        "a": "ConAdeudo",
+        "evento": "devolución de libros",
+        "accion": "generar multa"
+      },
+      {
+        "de": "ConAdeudo",
+        "a": "Devuelto",
+        "evento": "pago del adeudo"
+      }
+    ]
+  }
+}
