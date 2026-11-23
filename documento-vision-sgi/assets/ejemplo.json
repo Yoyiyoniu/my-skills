@@ -1,0 +1,113 @@
+{
+  "proyecto": {
+    "nombre": "Sistema de Gestión de Inmuebles (SGI)",
+    "empresa": "Inmobiliaria Moach & Mohamad Management",
+    "organizacion": "Inmobiliaria Moach & Mohamad Management",
+    "identificador": "DV1-DocumentodeVision-SGI"
+  },
+  "documento": {
+    "version": "2.1",
+    "fecha": "23/Noviembre/2026"
+  },
+  "historial": [
+    {
+      "fecha": "07/Septiembre/2026",
+      "version": "1.0",
+      "descripcion": "Objetivo y alcance, descripción de partes interesadas y usuarios.",
+      "autor": "Nombre del autor"
+    },
+    {
+      "fecha": "23/Noviembre/2026",
+      "version": "2.1",
+      "descripcion": "Regeneración del documento sobre la plantila de la skill.",
+      "autor": "Nombre del autor"
+    }
+  ],
+  "redaccion": {
+    "humanizer_aplicado": true,
+    "revision_confirmada": true
+  },
+  "contenido": {
+    "introduccion": {
+      "texto": ["El propósito de este documento es recopilar las necesidades del producto."],
+      "objetivo_alcance": ["El sistema centraliza la administración de arrendamientos."],
+      "definiciones": ["Arrendatario: persona que renta un inmueble."],
+      "referencias": ["Bienex Inmobiliaria Mexicali. (s. f.). https://www.bienex.mx/"]
+    },
+    "posicionamiento": {
+      "problema": {
+        "hecho": "Falta de procesos centralizados para administrar los arrendamientos.",
+        "afecta": "Administradores, arrendatarios y contadores.",
+        "impacto": "La información se encuentra dispersa entre herramientas de mensajería.",
+        "solucion": "Centralizar contratos, pagos, recibos, incidencias y citas en una plataforma."
+      },
+      "declaracion": {
+        "para": "Inmobiliaria Moach & Mohamad Management y sus clientes.",
+        "quien": "Administra los arrendamientos con herramientas separadas y registros manuales.",
+        "producto": "Es una aplicación web y móvil para centralizar la administración de inmuebles.",
+        "esto": "Permite organizar inmuebles, contratos, pagos, incidencias y citas.",
+        "diferencia": "Bienex se orienta a la promoción de inmuebles y al registro de citas.",
+        "nuestro_producto": "Integra funciones administrativas y de consulta en una sola plataforma."
+      }
+    },
+    "partes_interesadas_usuarios": {
+      "texto": ["Se identifican las partes interesadas y los usuarios del sistema."],
+      "demograficos": ["La inmobiliaria administra más de 50 inmuebles en Baja California."],
+      "interesados": [
+        {
+          "nombre": "Equipo de desarrollo",
+          "representaciones": "Los encargados del diseño y desarrollo del software.",
+          "responsabilidades": "Diseñar, desarrollar e implementar el SGI."
+        }
+      ],
+      "usuarios": [
+        {
+          "nombre": "Administrador",
+          "descripcion": "Integrante de la familia que gestiona el negocio.",
+          "responsabilidades": "Supervisar inmuebles, contratos, cobros y reparaciones.",
+          "parte_interesada": "Administradores del negocio."
+        }
+      ],
+      "entorno": ["Los administradores consultan información desde dispositivos móviles."],
+      "alternativas": ["1. Proceso manual actual. No tiene costo adicional de software."]
+    },
+    "vision_general": {
+      "texto": ["El sistema centraliza los procesos relacionados con los arrendamientos."],
+      "perspectiva": ["SGI será una plataforma independiente que complementa los procesos actuales."],
+      "suposiciones_dependencias": ["Se asume que administradores y arrendatarios disponen de internet."]
+    },
+    "caracteristicas": {
+      "texto": ["El sistema contará con la gestión de usuarios y el catálogo de inmuebles."],
+      "por_perfil": [
+        {
+          "perfil": "Como administrador",
+          "descripciones": ["Consultará los contratos con filtros por fechas y vencimiento."]
+        }
+      ],
+      "modelo_casos_uso": ["Los actores son Cliente potencial, Arrendatario, Administrador y Encargado de contratos."],
+      "diagrama": ["[PENDIENTE: insertar el diagrama de casos de uso]"],
+      "casos_uso": [
+        {
+          "actor": "Cliente potencial",
+          "caso_uso": "Consultar catálogo de inmuebles",
+          "prioridad": "Alta",
+          "beneficio": "Alto",
+          "esfuerzo": "Bajo",
+          "riesgo": "Bajo"
+        }
+      ]
+    },
+    "restricciones": {
+      "texto": ["El sistema dependerá de conexión a internet."],
+      "requerimientos_no_funcionales": [
+        {
+          "tipo": "Usabilidad y multiplataforma",
+          "descripcion": "La plataforma debe ser responsiva y ofrecer una experiencia fluida."
+        }
+      ]
+    },
+    "requisitos_documentacion": [
+      "Manual de usuario para cada perfil y ayuda en línea dentro de la aplicación."
+    ]
+  }
+}
