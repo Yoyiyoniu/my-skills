@@ -12,6 +12,7 @@ Skills de la materia **Requerimientos y Diseño de Software (RUP)** usadas en el
 | `rup-caso-de-uso` | Escribir o revisar una Especificación de Caso de Uso (UCS) en `.docx`: flujo básico, flujos alternos, precondiciones y postcondiciones. |
 | `rup-especificacion-suplementaria` | Documentar requisitos no funcionales en `.docx` con patrones EARS y criterios verificables. |
 | `rup-glosario` | Crear o ampliar el Glosario en `.odt`, con definiciones por categoría y orden alfabético en español. |
+| Especificación de requisitos de software | Cobertura de la Meta 1.5: `rup-caso-de-uso` produce los requisitos funcionales como UCS en `.docx`, `rup-glosario` define los términos en `.odt` y `rup-especificacion-suplementaria` documenta los requisitos no funcionales en `.docx`, con las reglas y ejemplos de la Unidad 1.5. |
 
 ### Modelado
 
@@ -84,7 +85,7 @@ con `validar_puml.py` y dime si queda algún bloqueo DD4 o DD7.
 ## Metas y laboratorios
 
 - [x] Meta: 1.3 Documento de visión
-- [ ] Meta 1.5: Especificación de requisitos de software
+- [x] Meta 1.5: Especificación de requisitos de software
 - [ ] Meta 1.6 Diseño de interfaces de usuario
 - [x] Lab Práctica 4 Especificación de casos de uso
 - [x] Lab Práctica 3 Diagrama de caso de uso
@@ -93,7 +94,7 @@ con `validar_puml.py` y dime si queda algún bloqueo DD4 o DD7.
 - [x] Meta T1.3 Documento de visión
 - [ ] Meta T1.4 Modelado de negocio-diagrama de actividades
 - [x] Meta T1.5 Modelo de Caso de Uso
-- [ ] Meta T1.5 Especificación de Requisitos de software
+- [x] Meta T1.5 Especificación de Requisitos de software
 - [x] Meta MT1.5 Glosario
 - [x] Meta T1.5 Especificaciones Suplementarias
 - [x] Práctica Lab 6 Modelo clases de dominio

@@ -24,9 +24,9 @@ El orden del JSON no importa: el generador ordena los términos. Primero van los
 ## Extraer candidatos
 
 1. Convierte los UCS a texto como indica `SKILL.md`.
-2. Lista actores, objetos del negocio, estados y términos que aparezcan en varios UCS.
+2. Lista actores, objetos del negocio, estados y términos que aparezcan en varios UCS. Amplía la lista con las cinco partes del enunciado del problema del material (diapositivas 4 y 6): problema, afectados, resultados, beneficios de una solución y características (regla G7; ejemplos en `../../_rup-comun/material-unidad-1-5.md`). Marca la fuente de cada candidato.
 3. Agrupa las variantes de un mismo concepto y elige un nombre. Si los documentos se contradicen, pregunta.
-4. Presenta la lista al usuario antes de redactar definiciones.
+4. Presenta la lista al usuario antes de redactar definiciones. No redactes ninguna definición hasta que confirme o corrija los términos (regla G7).
 
 ## Comprobaciones antes de entregar
 

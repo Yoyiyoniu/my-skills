@@ -25,6 +25,13 @@ Evidencia: **A** = se leyó el texto original. **B** = se conoce por otra fuente
 | F15 | R. Wehbe, "The Language Extended Lexicon, Revisited", 2011, sobre el LEL de J. C. S. P. Leite. [PDF](https://40jaiio.sadio.org.ar/sites/default/files/T2011/ASSE/753.pdf) | A |
 | F16 | ISO 704:2022, *Terminology work: Principles and methods*. [Catálogo](https://standards.iteh.ai/catalog/standards/iso/041b1c72-c51f-4947-a66b-c7b7f10c185d/iso-704-2022) | C |
 | F17 | RAE, *Diccionario panhispánico de dudas*, entrada "deber". [DPD](https://www.rae.es/dpd/deber) | B, fragmento y fuentes que lo citan |
+| F18 | IEEE Std 610.12-1990, *IEEE Standard Glossary of Software Engineering Terminology* | B, citada en el material de la Unidad 1.5 |
+| F19 | ISO/IEC/IEEE 29148:2018, *Systems and Software Engineering — Life Cycle Processes — Requirements Engineering* | B, citada en el material de la Unidad 1.5; norma de pago |
+| F20 | IEEE-CS, *Guide to the Software Engineering Body of Knowledge (SWEBOK)*, v4 beta, 2022 | B, citada en el material de la Unidad 1.5 |
+| F21 | R. Grady y D. Caswell, *Software Metrics: Establishing a Company-wide Program*, Prentice Hall, 1987, pp. 159. ISBN 0-13-821844-7 | B, entrada bibliográfica leída en el material; obra original no consultada |
+| F22 | Subahi 2023, citado en el material como respaldo de la definición de requisito no funcional | B, año en el cuerpo del PDF; sin título ni obra en referencias. Marcar `[SIN VERIFICAR: Subahi 2023]` al citarlo (C5) |
+
+`F18..F22` se incorporan del PDF de la Unidad 1.5 leído en este proyecto: el material se leyó directamente (evidencia A) pero las obras que cita no se consultaron, por eso su evidencia es B. `F19` complementa a `F12` (criterios de lenguaje) sin sustituirla; no citar ambas en una sola regla. Las normas de pago siguen sin citarse literalmente.
 
 ## Reglas comunes
 

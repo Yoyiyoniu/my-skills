@@ -18,6 +18,12 @@ Recoge lo que no pertenece a un solo caso de uso: requisitos transversales, cual
 | 12. Avisos legales | `avisos_legales` | Exenciones, garantías, derechos de autor, marcas. |
 | 13. Normas aplicables | `normas` | Normas y secciones concretas que aplican. |
 
+### Clasificación FURPS por sección
+
+La clasificación FURPS del material de la Unidad 1.5 (regla S11 de esta skill) se reparte en las secciones de este documento: funcionalidad → políticas y procesos transversales (S12 de esta skill); usabilidad → tiempo de capacitación y estándares de interfaz; confiabilidad → disponibilidad, MTBF y MTTR; desempeño → tiempo de respuesta promedio y máximo, rendimiento, capacidad y uso de recursos; soporte → convenciones de nomenclatura, estándares de codificación, librerías y acceso de mantenimiento. Los ejemplos bancarios y de TCP/IP del material solo muestran la forma de una política; no son requisitos del proyecto ni se copian al documento.
+
+La trazabilidad se conserva como necesidad → característica del Documento de Visión → requisito → actor → casos de prueba (S13 de esta skill). Un eslabón que el usuario no dio queda `[PENDIENTE: ...]`; no se inventa.
+
 ## Contrato del JSON
 
 `assets/ejemplo.json` es el modelo completo.

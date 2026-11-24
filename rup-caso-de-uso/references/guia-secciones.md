@@ -20,13 +20,13 @@ Qué va en cada sección, según la plantilla RUP, y qué campo del JSON la llen
 - `actores`: lista de nombres exactos. El lint exige que cada paso empiece por uno de ellos o por "El Sistema".
 - `actor_principal`: debe estar en `actores` y aparecer en `inicio`.
 - `inicio`: continúa la frase "Este caso de uso comienza cuando ...".
-- `flujo_basico`: objetos `{ "paso": "...", "subpasos": ["..."] }`. El cierre "El caso de uso finaliza." se añade solo.
+- `flujo_basico`: objetos `{ "paso": "...", "subpasos": ["..."] }`. El cierre "El caso de uso finaliza." se añade solo. Un caso de uso que agrupa operaciones CRUD se escribe como pasos consecutivos del flujo básico, uno por operación, con la selección y los datos en `paso` y el detalle en `subpasos`; la numeración jerárquica del ejemplo de la Unidad 1.5 (2.2.1.1, 2.2.1.2) es presentación del material, no un campo del JSON (regla U25).
 - Flujo alterno: `nombre`, `desde_paso`, `condicion`, `pasos` y un único desenlace, `regresa_a_paso` o `finaliza: true`. `subflujos` es opcional, con la misma forma.
 - `condicion`: continúa la frase "Este flujo comienza en el paso N del flujo básico cuando ...".
 - `requerimientos_especiales`, `precondiciones`, `postcondiciones`: objetos `{ "nombre", "descripcion" }`. `nombre` es el título corto que aparece en el índice.
 - `puntos_extension`: objetos `{ "nombre", "paso", "descripcion" }`.
 
-Las listas pueden ir vacías: el documento conserva la sección con una frase fija.
+Las listas pueden ir vacías: el documento conserva la sección con una frase fija. En requerimientos especiales y puntos de extensión esa frase es "No se identificaron … para este caso de uso." (el ejemplo del material escribe "Ninguno"/"Ninguna"). Ambas secciones se mantienen separadas de precondiciones y postcondiciones (regla U28).
 
 ## Comprobaciones antes de entregar
 

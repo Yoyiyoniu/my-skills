@@ -13,10 +13,11 @@ Lee estos archivos, en este orden:
 
 0. `preguntas-respuestas.md`, junto al JSON, si ya existe: lo que el usuario ya respondió. Es obligatorio.
 1. `references/negative-prompt.md`: qué no escribir. Es obligatorio.
-2. `references/reglas-redaccion.md`: cómo se escribe cada sentencia.
-3. `references/guia-secciones.md`: qué va en cada sección y el contrato del JSON.
-4. `../_rup-comun/redaccion-humanizada.md`: cómo usar `humanizer`.
-5. `../_rup-comun/reglas-comunes.md`: fuentes y conflictos, cuando dudes de una regla.
+2. `../_rup-comun/material-unidad-1-5.md`: enunciado del problema y definición de requisito de la Unidad 1.5. Son ejemplos de forma, no datos del SGI.
+3. `references/reglas-redaccion.md`: cómo se escribe cada sentencia.
+4. `references/guia-secciones.md`: qué va en cada sección y el contrato del JSON.
+5. `../_rup-comun/redaccion-humanizada.md`: cómo usar `humanizer`.
+6. `../_rup-comun/reglas-comunes.md`: fuentes y conflictos, cuando dudes de una regla.
 
 ## Reglas que no se negocian
 
@@ -39,7 +40,7 @@ uv run .claude/skills/_rup-comun/leer_docx.py "docs/<documento>.docx"
 
 Cada vez que el usuario responda, guarda la pregunta y su respuesta textual en el registro antes de seguir.
 
-1. **Extrae candidatos** de los UCS como indica `references/guia-secciones.md` y preséntalos al usuario antes de redactar definiciones.
+1. **Extrae candidatos** de los UCS y de las cinco partes del enunciado del problema del material (diapositivas 4 y 6) como indica `references/guia-secciones.md`; preséntalos al usuario y espera su confirmación antes de redactar definiciones.
 2. **Redacta el JSON** en un archivo fuera de `docs/`, con `assets/ejemplo.json` como modelo.
 3. **Revisa** desde la raíz del repositorio:
    ```bash

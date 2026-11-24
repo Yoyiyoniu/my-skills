@@ -13,10 +13,11 @@ Lee estos archivos, en este orden:
 
 0. `preguntas-respuestas.md`, junto al JSON, si ya existe: lo que el usuario ya respondió. Es obligatorio.
 1. `references/negative-prompt.md`: qué no escribir. Es obligatorio.
-2. `references/reglas-redaccion.md`: cómo se escribe cada sentencia.
-3. `references/guia-secciones.md`: qué va en cada sección y el contrato del JSON.
-4. `../_rup-comun/redaccion-humanizada.md`: cómo usar `humanizer`.
-5. `../_rup-comun/reglas-comunes.md`: fuentes y conflictos, cuando dudes de una regla.
+2. `../_rup-comun/material-unidad-1-5.md`: clasificación FURPS y cadena de trazabilidad de la Unidad 1.5. Son ejemplos de forma, no datos del SGI.
+3. `references/reglas-redaccion.md`: cómo se escribe cada sentencia.
+4. `references/guia-secciones.md`: qué va en cada sección y el contrato del JSON.
+5. `../_rup-comun/redaccion-humanizada.md`: cómo usar `humanizer`.
+6. `../_rup-comun/reglas-comunes.md`: fuentes y conflictos, cuando dudes de una regla.
 
 ## Reglas que no se negocian
 

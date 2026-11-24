@@ -45,3 +45,15 @@ Cómo se escribe cada sentencia. Los ID de fuente (F1, F2...) y su nivel de evid
 | U19 | Las condiciones no encadenan casos de uso. | F1 |
 | U20 | **Requerimiento especial:** no funcional y propio de este caso de uso. | F1, F2 |
 | U21 | **Punto de extensión:** nombre y ubicación en el flujo. | F1, F2 |
+
+### Reglas del material de la Unidad 1.5
+
+Los ejemplos de estas reglas están en `../../_rup-comun/material-unidad-1-5.md` (diapositivas 8 a 12). Ilustran la forma; no son datos del SGI.
+
+| ID | Se escribe así | Ejemplo de forma (parafraseado del material) | Fuente |
+|---|---|---|---|
+| U25 | Si el caso de uso agrupa operaciones CRUD, el flujo básico anuncia la selección y ejecuta un subflujo por operación. La lista de datos sale de la fuente del usuario; si no está, `[PENDIENTE: datos de <entidad>]`. | Si se seleccionó "Agregar docente", el subflujo 2.2.1.1 es ejecutado. | F19 |
+| U26 | Un flujo alterno de error ofrece reintentar o cancelar y dice cuál desenlace aplica. La cancelación reinicia el flujo o termina el caso de uso; nunca queda abierta. | El sistema desplegará un mensaje de error; el actor podrá ingresar otro número o cancelar la operación terminando el caso de uso. | F19 |
+| U27 | La postcondición cubre el estado con el cambio aplicado y el estado sin cambios cuando el caso de uso no fue satisfactorio. | Si fue satisfactorio, la información queda agregada, modificada o borrada; de otra manera, el sistema continúa sin cambios. | F19 |
+| U28 | Requerimientos especiales, precondiciones, postcondiciones y extensiones son secciones distintas y no se fusionan. Si no hay contenido, la sección se conserva con la frase fija del generador; el ejemplo del material escribe "Ninguno" / "Ninguna". | 1.3 Requerimientos especiales. Ninguno. · 1.6 Extensiones. Ninguna. | F19 |
+| U29 | Un requisito funcional identificado conserva el texto observable del paso del que deriva; su origen apunta al caso de uso y a la característica de visión que lo origina. | `[SUE-SRS-01] El sistema debe permitir al oficial de registro agregar nuevos docentes.` | F18, F19 |
