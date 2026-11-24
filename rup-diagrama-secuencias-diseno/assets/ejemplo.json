@@ -1,0 +1,412 @@
+{
+  "proyecto": {
+    "nombre": "Sistema de Biblioteca",
+    "siglas": "SB"
+  },
+  "redaccion": {
+    "humanizer_aplicado": false
+  },
+  "contenido": {
+    "caso_de_uso": "Prestar libros",
+    "numero": 1,
+    "participantes": [
+      {
+        "nombre": "Bibliotecario",
+        "tipo": "actor"
+      },
+      {
+        "nombre": "Pantalla Préstamos",
+        "tipo": "boundary"
+      },
+      {
+        "nombre": "Control Préstamos",
+        "tipo": "control"
+      },
+      {
+        "nombre": "BDPrestamos",
+        "tipo": "basedatos",
+        "guarda": [
+          "Prestamo"
+        ]
+      },
+      {
+        "nombre": "Prestamo",
+        "tipo": "entity"
+      },
+      {
+        "nombre": "Libro",
+        "tipo": "entity"
+      },
+      {
+        "nombre": "Usuario",
+        "tipo": "entity"
+      },
+      {
+        "nombre": "Sistema de Inscripción",
+        "tipo": "externo"
+      }
+    ],
+    "subflujos": [
+      {
+        "nombre": "Prestar libros",
+        "flujo": "principal",
+        "mensajes": [
+          {
+            "de": "Bibliotecario",
+            "a": "Pantalla Préstamos",
+            "texto": "Ingresar a préstamos"
+          },
+          {
+            "de": "Pantalla Préstamos",
+            "a": "Control Préstamos",
+            "firma": "obtenerPrestamos()"
+          },
+          {
+            "de": "Control Préstamos",
+            "a": "BDPrestamos",
+            "firma": "consultarPrestamos()"
+          },
+          {
+            "de": "BDPrestamos",
+            "a": "Control Préstamos",
+            "texto": "lista de préstamos",
+            "tipo": "respuesta"
+          },
+          {
+            "de": "Control Préstamos",
+            "a": "Pantalla Préstamos",
+            "texto": "lista de préstamos",
+            "tipo": "respuesta"
+          },
+          {
+            "de": "Pantalla Préstamos",
+            "a": "Bibliotecario",
+            "texto": "Mostrar préstamos y opciones",
+            "tipo": "respuesta"
+          },
+          {
+            "fragmento": "alt",
+            "ramas": [
+              {
+                "condicion": "Registrar préstamo",
+                "flujo": "principal",
+                "mensajes": [
+                  {
+                    "de": "Bibliotecario",
+                    "a": "Pantalla Préstamos",
+                    "texto": "Seleccionar \"Nuevo préstamo\""
+                  },
+                  {
+                    "de": "Pantalla Préstamos",
+                    "a": "Bibliotecario",
+                    "texto": "Mostrar formulario de préstamo",
+                    "tipo": "respuesta"
+                  },
+                  {
+                    "de": "Bibliotecario",
+                    "a": "Pantalla Préstamos",
+                    "texto": "Ingresar usuario y libros"
+                  },
+                  {
+                    "de": "Pantalla Préstamos",
+                    "a": "Control Préstamos",
+                    "firma": "validarUsuario(usuario)"
+                  },
+                  {
+                    "de": "Control Préstamos",
+                    "a": "Usuario",
+                    "firma": "verificarAdeudo(usuario)"
+                  },
+                  {
+                    "de": "Usuario",
+                    "a": "Control Préstamos",
+                    "texto": "sin adeudo",
+                    "tipo": "respuesta"
+                  },
+                  {
+                    "de": "Control Préstamos",
+                    "a": "Sistema de Inscripción",
+                    "firma": "consultarUsuario(usuario)"
+                  },
+                  {
+                    "de": "Sistema de Inscripción",
+                    "a": "Control Préstamos",
+                    "texto": "datos del usuario",
+                    "tipo": "respuesta"
+                  },
+                  {
+                    "fragmento": "alt",
+                    "ramas": [
+                      {
+                        "condicion": "Usuario con adeudo",
+                        "mensajes": [
+                          {
+                            "de": "Control Préstamos",
+                            "a": "Pantalla Préstamos",
+                            "texto": "usuario con adeudo",
+                            "tipo": "respuesta"
+                          },
+                          {
+                            "de": "Pantalla Préstamos",
+                            "a": "Bibliotecario",
+                            "texto": "Indicar que el usuario tiene adeudos",
+                            "tipo": "respuesta"
+                          }
+                        ]
+                      },
+                      {
+                        "condicion": "Usuario vigente",
+                        "mensajes": [
+                          {
+                            "de": "Control Préstamos",
+                            "a": "Pantalla Préstamos",
+                            "texto": "usuario vigente",
+                            "tipo": "respuesta"
+                          },
+                          {
+                            "de": "Bibliotecario",
+                            "a": "Pantalla Préstamos",
+                            "texto": "Confirmar préstamo"
+                          },
+                          {
+                            "de": "Pantalla Préstamos",
+                            "a": "Control Préstamos",
+                            "firma": "registrarPrestamo(usuario, libros)"
+                          },
+                          {
+                            "de": "Control Préstamos",
+                            "a": "Libro",
+                            "firma": "reservarLibros(libros)"
+                          },
+                          {
+                            "de": "Libro",
+                            "a": "Control Préstamos",
+                            "texto": "libros reservados",
+                            "tipo": "respuesta"
+                          },
+                          {
+                            "de": "Control Préstamos",
+                            "a": "Prestamo",
+                            "firma": "crearPrestamo(usuario, libros)"
+                          },
+                          {
+                            "de": "Prestamo",
+                            "a": "Control Préstamos",
+                            "texto": "prestamo creado",
+                            "tipo": "respuesta"
+                          },
+                          {
+                            "de": "Control Préstamos",
+                            "a": "BDPrestamos",
+                            "firma": "insertarPrestamo(prestamo)"
+                          },
+                          {
+                            "de": "BDPrestamos",
+                            "a": "Control Préstamos",
+                            "texto": "OK",
+                            "tipo": "respuesta"
+                          },
+                          {
+                            "de": "Control Préstamos",
+                            "a": "Pantalla Préstamos",
+                            "texto": "registro exitoso",
+                            "tipo": "respuesta"
+                          },
+                          {
+                            "de": "Pantalla Préstamos",
+                            "a": "Bibliotecario",
+                            "texto": "\"Préstamo registrado correctamente\"",
+                            "tipo": "respuesta"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "condicion": "Consultar préstamo",
+                "mensajes": [
+                  {
+                    "de": "Bibliotecario",
+                    "a": "Pantalla Préstamos",
+                    "texto": "Seleccionar préstamo del listado"
+                  },
+                  {
+                    "de": "Pantalla Préstamos",
+                    "a": "Control Préstamos",
+                    "firma": "obtenerPrestamo(id)"
+                  },
+                  {
+                    "de": "Control Préstamos",
+                    "a": "Prestamo",
+                    "firma": "obtenerDatosPrestamo(id)"
+                  },
+                  {
+                    "de": "Prestamo",
+                    "a": "Control Préstamos",
+                    "texto": "datos del prestamo",
+                    "tipo": "respuesta"
+                  },
+                  {
+                    "de": "Control Préstamos",
+                    "a": "BDPrestamos",
+                    "firma": "consultarPrestamo(prestamo)"
+                  },
+                  {
+                    "de": "BDPrestamos",
+                    "a": "Control Préstamos",
+                    "texto": "datos del préstamo",
+                    "tipo": "respuesta"
+                  },
+                  {
+                    "de": "Control Préstamos",
+                    "a": "Pantalla Préstamos",
+                    "texto": "datos del préstamo",
+                    "tipo": "respuesta"
+                  },
+                  {
+                    "de": "Pantalla Préstamos",
+                    "a": "Bibliotecario",
+                    "texto": "Mostrar información del préstamo",
+                    "tipo": "respuesta"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "relaciones": [
+      {
+        "de": "Pantalla Préstamos",
+        "mult_de": "1",
+        "a": "Control Préstamos",
+        "mult_a": "1"
+      },
+      {
+        "de": "Control Préstamos",
+        "mult_de": "1",
+        "a": "BDPrestamos",
+        "mult_a": "1"
+      },
+      {
+        "de": "Control Préstamos",
+        "mult_de": "1",
+        "a": "Prestamo",
+        "mult_a": "0..*"
+      },
+      {
+        "de": "Prestamo",
+        "mult_de": "1",
+        "a": "Libro",
+        "mult_a": "0..*"
+      },
+      {
+        "de": "Prestamo",
+        "mult_de": "1",
+        "a": "Usuario",
+        "mult_a": "1"
+      }
+    ],
+    "clases": [
+      {
+        "nombre": "Pantalla Préstamos",
+        "metodos": []
+      },
+      {
+        "nombre": "Control Préstamos",
+        "metodos": [
+          {
+            "firma": "obtenerPrestamos()"
+          },
+          {
+            "firma": "validarUsuario(usuario)"
+          },
+          {
+            "firma": "registrarPrestamo(usuario, libros)"
+          },
+          {
+            "firma": "obtenerPrestamo(id)"
+          }
+        ],
+        "atributos": [
+          {
+            "nombre": "prestamos",
+            "tipo": "Prestamo",
+            "multiplicidad": "0..*"
+          }
+        ]
+      },
+      {
+        "nombre": "BDPrestamos",
+        "metodos": [
+          {
+            "firma": "consultarPrestamos()"
+          },
+          {
+            "firma": "insertarPrestamo(prestamo)"
+          },
+          {
+            "firma": "consultarPrestamo(prestamo)"
+          }
+        ],
+        "atributos": [
+          {
+            "nombre": "prestamos",
+            "tipo": "Prestamo",
+            "multiplicidad": "0..*"
+          }
+        ]
+      },
+      {
+        "nombre": "Sistema de Inscripción",
+        "metodos": []
+      },
+      {
+        "nombre": "Prestamo",
+        "metodos": [
+          { "firma": "crearPrestamo(usuario, libros)" },
+          { "firma": "obtenerDatosPrestamo(id)" }
+        ]
+      },
+      {
+        "nombre": "Libro",
+        "metodos": [
+          { "firma": "reservarLibros(libros)" }
+        ]
+      },
+      {
+        "nombre": "Usuario",
+        "metodos": [
+          { "firma": "verificarAdeudo(usuario)" }
+        ]
+      }
+    ],
+    "entidades": [
+      {
+        "nombre": "Prestamo",
+        "atributos": [
+          { "nombre": "idDePrestamo", "tipo": "Texto" },
+          { "nombre": "fechaDePrestamo", "tipo": "Fecha" },
+          { "nombre": "estaActivo", "tipo": "Booleano" }
+        ]
+      },
+      {
+        "nombre": "Libro",
+        "atributos": [
+          { "nombre": "titulo", "tipo": "Texto" },
+          { "nombre": "autor", "tipo": "Texto" }
+        ]
+      },
+      {
+        "nombre": "Usuario",
+        "atributos": [
+          { "nombre": "nombreCompleto", "tipo": "Texto" },
+          { "nombre": "correoElectronico", "tipo": "Texto" }
+        ]
+      }
+    ]
+  }
+}

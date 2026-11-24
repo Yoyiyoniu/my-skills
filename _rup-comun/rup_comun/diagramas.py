@@ -12,7 +12,7 @@ from .lint import BLOQUEA, Hallazgo
 from .render import ErrorGeneracion
 
 ESQUEMA_BASE = {
-    "proyecto": {"nombre": str},
+    "proyecto": {"nombre": str, "siglas": Opcional(str)},
     "matricula": Opcional(str),
     "redaccion": Opcional({"humanizer_aplicado": bool}),
     "fuentes": Opcional({"caso_de_uso": Opcional(str), "dominio": Opcional(str)}),
@@ -28,6 +28,8 @@ class TipoDiagrama:
     cruces: Callable            # datos -> [lint.Hallazgo]
     construir: Callable         # datos -> [puml.Archivo]
     seccion_registro: Callable  # datos -> título de su sección en el registro
+    terminos_registro: Callable = None  # datos -> nombres que deben salir de una respuesta registrada
+    rutas: Callable = None      # (datos, archivos, carpeta) -> [Path]; por defecto, puml.rutas con la matrícula
 
 
 def cargar_fuente(datos, clave):
@@ -62,7 +64,11 @@ def motivos_finales(tipo, datos, hallazgos, ruta_registro):
     motivos += [f"Pendiente en {r}: {m}" for r, m in entrada.pendientes(datos)]
     if tipo.campos(datos) and not entrada.humanizer_declarado(datos):
         motivos.append("Falta pasar las descripciones por la skill humanizer y declarar redaccion.humanizer_aplicado: true")
-    return motivos + registro.problemas(ruta_registro, tipo.seccion_registro(datos))
+    motivos += registro.problemas(ruta_registro, tipo.seccion_registro(datos))
+    if tipo.terminos_registro:
+        motivos += registro.terminos_ausentes(ruta_registro, [tipo.seccion_registro(datos), registro.BASES_DE_DATOS],
+                                              tipo.terminos_registro(datos))
+    return motivos
 
 
 def _imprimir(titulo, lineas):
@@ -101,7 +107,7 @@ def ejecutar(tipo, argv=None):
         if motivos and not a.borrador:
             _imprimir("No se generó el diagrama:", motivos)
             return 1
-        destinos = puml.rutas(archivos, datos.get("matricula"), a.salida)
+        destinos = tipo.rutas(datos, archivos, a.salida) if tipo.rutas else puml.rutas(archivos, datos.get("matricula"), a.salida)
         puml.escribir(archivos, destinos, a.sobrescribir)
     except entrada.ErrorEntrada as e:
         _imprimir("Errores en el JSON:", e.errores)

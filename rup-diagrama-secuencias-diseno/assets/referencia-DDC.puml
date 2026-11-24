@@ -1,0 +1,43 @@
+@startuml
+title DDC Prestar libros
+hide circle
+
+class "Pantalla Préstamos" as PantallaPrestamos <<boundary>> {
+}
+class "Control Préstamos" as ControlPrestamos <<control>> {
+  prestamos : Prestamo [0..*]
+  + obtenerPrestamos()
+  + validarUsuario(usuario)
+  + registrarPrestamo(usuario, libros)
+  + obtenerPrestamo(id)
+}
+class "BD Prestamos" as BDPrestamos <<database>> {
+  prestamos : Prestamo [0..*]
+  + consultarPrestamos()
+  + insertarPrestamo(prestamo)
+  + consultarPrestamo(prestamo)
+}
+class "Prestamo" as Prestamo <<entity>> {
+  idDePrestamo : Texto
+  fechaDePrestamo : Fecha
+  estaActivo : Booleano
+  + crearPrestamo(usuario, libros)
+  + obtenerDatosPrestamo(id)
+}
+class "Libro" as Libro <<entity>> {
+  titulo : Texto
+  autor : Texto
+  + reservarLibros(libros)
+}
+class "Usuario" as Usuario <<entity>> {
+  nombreCompleto : Texto
+  correoElectronico : Texto
+  + verificarAdeudo(usuario)
+}
+
+PantallaPrestamos "1" -- "1" ControlPrestamos
+ControlPrestamos "1" -- "1" BDPrestamos
+ControlPrestamos "1" -- "0..*" Prestamo
+Prestamo "1" -- "0..*" Libro
+Prestamo "1" -- "1" Usuario
+@enduml

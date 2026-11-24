@@ -168,10 +168,16 @@ def test_m4_mensaje_con_sistema_externo():
     assert ("M4", v.ERROR) not in reglas(sec(*base, "E -> S : consultarUsuario(id)"), v.SECUENCIA)
 
 
-@pytest.mark.parametrize("texto", ["préstamo registrado", "PrestamoRegistrado", "ok()"])
+@pytest.mark.parametrize("texto", ["ok()", "registrar(datos)"])
 def test_m5_respuesta_entre_objetos(texto):
     assert ("M5", v.ERROR) in reglas(sec("A -> GUIx : Registrar", "GUIx -> Controlx : registrar()",
                                          f"Controlx --> GUIx : {texto}"), v.SECUENCIA)
+
+
+@pytest.mark.parametrize("texto", ["préstamo registrado", "OK", "lista de inmuebles"])
+def test_m5_respuesta_en_prosa(texto):
+    assert ("M5", v.ERROR) not in reglas(sec("A -> GUIx : Registrar", "GUIx -> Controlx : registrar()",
+                                             f"Controlx --> GUIx : {texto}"), v.SECUENCIA)
 
 
 def test_m5_respuesta_con_asignacion():
@@ -319,3 +325,69 @@ def test_reglas_con_control_estan_en_el_validador():
     assert len(controladas) > 20
     faltan = [r for r in controladas if f'"{r}"' not in codigo]
     assert not faltan, faltan
+
+
+
+# Forma de la referencia
+
+REF = ('@startuml\nactor A\nboundary "Pantalla Inmuebles" as UI\ncontrol "Control Inmuebles" as CTRL\n'
+       'database "BD Inmuebles" as BD\nactor S <<sistema>>\n{}\n@enduml\n')
+
+
+def ref(*mensajes):
+    return REF.format("\n".join(mensajes))
+
+
+def test_referencia_sin_hallazgos():
+    texto = ref("A -> UI : Ingresar a sección de inmuebles", "UI -> CTRL : obtenerInmuebles()", "CTRL -> BD : consultar inmuebles",
+                "BD --> CTRL : lista de inmuebles", "CTRL --> UI : lista de inmuebles", "UI --> A : Mostrar listado y opciones",
+                "alt Registrar propiedad", 'A -> UI : Seleccionar "Agregar propiedad"', "UI --> A : Mostrar formulario de registro",
+                "A -> UI : Ingresar información del inmueble", "UI -> CTRL : validarDatos(inmueble)",
+                "alt Datos incompletos o inválidos", "CTRL --> UI : errores de validación", "UI --> A : Indicar datos a corregir",
+                "else Datos válidos", "CTRL --> UI : datos válidos", "A -> UI : Confirmar registro",
+                "UI -> CTRL : registrarInmueble(inmueble)", "CTRL -> BD : insertar inmueble", "BD --> CTRL : OK",
+                "CTRL --> UI : registro exitoso", 'UI --> A : "Propiedad registrada correctamente"', "end",
+                "else Consultar propiedad", "A -> UI : Seleccionar propiedad del listado", "UI -> CTRL : obtenerInmueble(id)",
+                "CTRL -> BD : consultar inmueble", "BD --> CTRL : datos del inmueble", "CTRL --> UI : datos del inmueble",
+                "UI --> A : Mostrar información de la propiedad", "end")
+    assert v.analizar(texto, v.SECUENCIA) == []
+
+
+def test_pantalla_hacia_la_base():
+    assert ("P7-COMUNICACION", v.ERROR) in reglas(ref("A -> UI : Ver", "UI -> BD : consultar inmuebles"), v.SECUENCIA)
+
+
+def test_control_hacia_sistema_externo():
+    texto = ref("A -> UI : Pagar", "UI -> CTRL : pagar()", "CTRL -> S : cobrar(monto, metodo)", "S --> CTRL : resultado")
+    assert v.analizar(texto, v.SECUENCIA) == []
+
+
+@pytest.mark.parametrize("texto", ["insertarInmueble()", "Insertar inmueble"])
+def test_m14_mensaje_a_la_base(texto):
+    assert ("M14", v.ERROR) in reglas(ref("A -> UI : Ver", "UI -> CTRL : ver()", f"CTRL -> BD : {texto}"), v.SECUENCIA)
+
+
+def test_m14_prosa_correcta():
+    assert ("M14", v.ERROR) not in reglas(ref("A -> UI : Ver", "UI -> CTRL : ver()", "CTRL -> BD : insertar inmueble"), v.SECUENCIA)
+
+
+def test_m6_texto_entre_comillas():
+    assert not v.analizar(ref("A -> UI : Ver", 'UI --> A : "Propiedad registrada correctamente"'), v.SECUENCIA)
+
+
+def test_m7_misma_llamada_en_dos_ramas():
+    texto = ref("A -> UI : Registrar", "UI -> CTRL : validarDatos(inmueble)", "alt Datos inválidos",
+                "CTRL --> UI : errores de validación", "else Datos válidos", "CTRL --> UI : datos válidos", "end")
+    assert not [p for p in v.analizar(texto, v.SECUENCIA) if p.regla == "M7"]
+
+
+def test_m7_sin_ramas_sigue_avisando():
+    texto = ref("A -> UI : Registrar", "UI -> CTRL : validarDatos(inmueble)", "CTRL --> UI : errores",
+                "CTRL --> UI : datos válidos")
+    assert ("M7", v.AVISO) in reglas(texto, v.SECUENCIA)
+
+
+def test_referencia_de_la_profesora_sin_hallazgos():
+    from conftest import SKILLS
+    texto = (SKILLS / "rup-diagrama-secuencias" / "assets" / "referencia.puml").read_text(encoding="utf-8")
+    assert v.analizar(texto, v.SECUENCIA) == []

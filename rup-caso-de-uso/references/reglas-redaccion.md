@@ -18,6 +18,14 @@ Cómo se escribe cada sentencia. Los ID de fuente (F1, F2...) y su nivel de evid
 | U10 | **Largo:** entre 3 y 9 pasos en el flujo básico. | | F6 |
 | U11 | **Final:** el último paso indica cómo termina. | El caso de uso finaliza. | F1 |
 
+### Flujo básico
+
+| ID | Se escribe así | Ejemplo | Fuente |
+|---|---|---|---|
+| U22 | Cada paso describe el comportamiento del sistema y sus estados, no lo que mira el usuario, la interacción ni cómo van pasando las cosas. | El Sistema registra la solicitud. | Decisión del usuario |
+| U23 | Si el UCS describe estados del sistema, los pasos usan los estados del diagrama de estados (`rup-diagrama-estados`). | El Sistema deja la entidad en el estado `<Estado>`. | Decisión del usuario |
+| U24 | Si un estado cambia en la aplicación, el flujo básico declara al principio en qué estado se queda el sistema desde la versión vanilla hasta que se aplican los cambios. | El Sistema permanece en `<Estado>` hasta aplicar el cambio. | Decisión del usuario |
+
 ### Flujos alternos
 
 | ID | Se escribe así | Fuente |

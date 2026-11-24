@@ -1,11 +1,11 @@
 ---
 name: rup-diagrama-secuencias
-description: Crea la realización de un caso de uso en PlantUML (.puml): un diagrama de secuencia por subflujo y su diagrama de clases, con estereotipos límite, control y entidad según la práctica de la materia, validados con scripts de Python sin instalar nada. Usar cuando el usuario pida un diagrama de secuencias, la realización de un caso de uso, o revisar uno en .puml.
+description: Crea la realización de un caso de uso en PlantUML (.puml): un diagrama de secuencia con todos sus flujos en fragmentos alt, con pantalla, control y base de datos como la referencia de la profesora, y su diagrama de clases, validados con scripts de Python sin instalar nada. Usar cuando el usuario pida un diagrama de secuencias, la realización de un caso de uso, o revisar uno en .puml.
 ---
 
 # Realización de casos de uso
 
-Produce un `.puml` por subflujo y un `.puml` de clases del caso de uso. No genera imágenes.
+Produce un `.puml` de secuencia por caso de uso, con todos sus flujos en fragmentos `alt`, y un `.puml` de clases. Sigue la forma del código de referencia de la profesora (`DS01_Administrar_Inmuebles`). No genera imágenes.
 
 ## Antes de escribir
 
@@ -13,15 +13,18 @@ Lee estos archivos, en este orden:
 
 1. `preguntas-respuestas.md`, junto al JSON, si ya existe: lo que el usuario ya respondió. Es obligatorio.
 2. `references/negative-prompt.md`: qué no hacer. Es obligatorio.
-3. `references/reglas.md`: reglas con su fuente y contrato del JSON.
-4. `references/reglas-escritura.md`: cómo se escribe cada mensaje y cada respuesta.
-5. `../_rup-comun/registro-preguntas.md`: cómo guardar preguntas y respuestas.
+3. `assets/referencia.puml`: el diagrama de referencia de la profesora. Es obligatorio.
+4. `references/reglas.md`: reglas con su fuente y contrato del JSON.
+5. `references/reglas-escritura.md`: cómo se escribe cada mensaje y cada respuesta.
+6. `../_rup-comun/registro-preguntas.md`: cómo guardar preguntas y respuestas.
 
 ## Reglas que no se negocian
 
 - **Nada se inventa.** Lo que no salga del usuario o de sus documentos es `[PENDIENTE: qué falta]`.
-- **Los `.puml` numerados de `docs/diagramas-secuencia/` no son modelo.** No siguen la práctica.
+- **El modelo es `assets/referencia.puml`.** Es el código de referencia de la profesora: todo diagrama de secuencia sigue esa forma.
 - **Cada pregunta y respuesta se guarda** en `preguntas-respuestas.md`, con la sección `## DS <Caso de uso>`. Sus respuestas prevalecen y no se vuelven a preguntar.
+- **Ningún flujo queda fuera.** Cada flujo alterno del UCS es una rama; si falta uno, la versión final no se genera.
+- **Ninguna base de datos se supone.** Cada base sale de una respuesta del usuario, con nombre propio. `BaseDeDatos`, `BD` y otros nombres genéricos no generan.
 - **El usuario no instala nada.** Todo funciona con `python3`. No pidas Java, Graphviz, PlantUML ni imágenes.
 
 ## Leer los documentos existentes
@@ -36,20 +39,21 @@ uv run .claude/skills/_rup-comun/leer_docx.py "docs/<documento>.docx"
 
 Cada vez que el usuario responda, guarda la pregunta y su respuesta textual en el registro antes de seguir.
 
-1. **Lee el caso de uso.** Usa su JSON en `docs/rup/fuentes/` si existe. Identifica las clases por estereotipo y los subflujos. Presenta la lista al usuario antes de escribir.
-2. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. El primer mensaje lo envía el actor. Con un actor, prosa corta como `Registrar inmueble`; entre objetos, firmas como `registrarInmueble(datos)`; las respuestas, nombres como `inmueble`.
-3. **Revisión manual.** Revisa cada subflujo con las tres preguntas de `references/reglas-escritura.md` y anota los cambios en el registro.
-4. **Revisa** desde la raíz del repositorio:
+1. **Lee el caso de uso.** Usa su JSON en `docs/rup/fuentes/` si existe. Identifica la pantalla (`Pantalla <Nombre>`), el control (`Control <Nombre>`), las bases de datos y todos los flujos, básico y alternos. Decide en qué paso empieza cada flujo alterno y qué fragmento usa (`alt`, `opt` o `loop`). Presenta la lista al usuario antes de escribir.
+2. **Pregunta dónde se guarda cada clase.** Cada clase del dominio que el caso de uso guarda o consulta lleva su base de datos. Lista esas clases y pregunta el nombre de la base de cada una, aunque parezca obvio. Si el registro ya tiene la respuesta, úsala y no vuelvas a preguntar. Propón la forma Pascal de la respuesta, como `BDInmuebles`, y guarda la respuesta textual en `## DS <Caso de uso>` o, si la base se usa en varios casos de uso, en `## Bases de datos`. No supongas un nombre ni reutilices el de otra entidad sin respuesta.
+3. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. Un solo subflujo con el flujo básico y las ramas de los alternos, cada una con su `flujo`. El primer mensaje lo envía el actor. Con el actor, prosa como `Ingresar a sección de inmuebles` o `"Propiedad registrada correctamente"`; de la pantalla al control, firmas como `obtenerInmuebles()`; a la base, prosa como `consultar inmuebles`; las respuestas, prosa como `lista de inmuebles` u `OK`.
+4. **Revisión manual.** Revisa cada subflujo con las tres preguntas de `references/reglas-escritura.md` y anota los cambios en el registro.
+5. **Revisa** desde la raíz del repositorio:
    ```bash
    python3 .claude/skills/rup-diagrama-secuencias/scripts/generar.py entrada.json --solo-lint
    ```
-5. **Texto:** Los mensajes son etiquetas: no pasan por `humanizer`.
-6. **Genera:**
+6. **Texto:** Los mensajes son etiquetas: no pasan por `humanizer`.
+7. **Genera:**
    ```bash
    python3 .claude/skills/rup-diagrama-secuencias/scripts/generar.py entrada.json
    ```
-   Queda en `docs/diagramas-secuencia/DS <Caso de uso> - <Subflujo>.puml` y `docs/diagrama-clases/DC <Caso de uso>.puml`. El `DC` incluye como operaciones las llamadas que recibe cada clase.
-7. **Informa** de los avisos que queden y de lo que no se pudo comprobar.
+   Queda en `docs/diagramas-secuencia/DS <Caso de uso>.puml` y `docs/diagrama-clases/DC <Caso de uso>.puml`. El `DC` incluye como operaciones las llamadas que recibe cada clase.
+8. **Informa** de los avisos que queden y de lo que no se pudo comprobar.
 
 Si aún hay pendientes, genera un borrador y dilo con claridad:
 

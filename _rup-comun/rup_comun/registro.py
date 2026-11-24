@@ -4,6 +4,7 @@ from pathlib import Path
 
 NOMBRE = "preguntas-respuestas.md"
 SIN_PREGUNTAS = "sin preguntas"
+BASES_DE_DATOS = "Bases de datos"
 
 
 def ruta_por_defecto(entrada_json):
@@ -35,3 +36,14 @@ def problemas(ruta, titulo):
     if not _tiene_respuestas(cuerpo):
         return [f"La sección «## {titulo}» de {ruta} no tiene respuestas ni indica «Sin preguntas»"]
     return []
+
+
+def terminos_ausentes(ruta, titulos, terminos):
+    """Devuelve un motivo por cada término que no aparece en ninguna de las secciones `titulos`."""
+    ruta = Path(ruta)
+    if not terminos or not ruta.is_file():
+        return []
+    texto = ruta.read_text(encoding="utf-8")
+    cuerpo = "\n".join(c for c in (_seccion(texto, t) for t in titulos) if c)
+    return [f"«{t}» no sale de una respuesta registrada: pregunta al usuario y anótala en «## {titulos[0]}» o "
+            f"«## {BASES_DE_DATOS}» de {ruta}" for t in terminos if not re.search(rf"\b{re.escape(t)}\b", cuerpo)]

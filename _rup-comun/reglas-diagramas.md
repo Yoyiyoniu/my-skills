@@ -17,13 +17,15 @@ Evidencia: **A** = se leyó el texto original. **B** = se leyó solo un resumen,
 | F5 | S. Ambler, guías de estilo UML, resumen de *The Elements of UML 2.0 Style*. [Clases](https://agilemodeling.com/style/classdiagram.htm), [secuencia](https://agilemodeling.com/style/sequencediagram.htm), [estados](https://agilemodeling.com/style/statechartdiagram.htm) | B, solo los títulos de cada guía |
 | F6 | C. Larman, *UML y Patrones*, citado en P6, P7 y P9. [Apuntes que lo siguen](https://stg-tud.github.io/eise/WS15-SE-07-Domain_Modeling.pdf) | B, solo fragmentos de búsqueda de esos apuntes |
 | P6, P7, P9 | Prácticas de Requerimientos y Diseño de Software, UABC | A |
+| R1 | Código de referencia `DS01_Administrar_Inmuebles` de la profesora, entregado por el usuario | A |
 
 ## Prioridad
 
-1. Las prácticas P6, P7 y P9, porque son lo que se evalúa.
-2. La especificación UML (F3), para la sintaxis.
-3. Olivé (F1), para la gramática de los nombres.
-4. Bolloju (F4), Ambler (F5) y Larman (F6), para la calidad.
+1. La referencia R1 de la profesora, para la forma de los diagramas de secuencia.
+2. Las prácticas P6, P7 y P9, porque son lo que se evalúa.
+3. La especificación UML (F3), para la sintaxis.
+4. Olivé (F1), para la gramática de los nombres.
+5. Bolloju (F4), Ambler (F5) y Larman (F6), para la calidad.
 
 Las páginas de F3 son las impresas.
 
@@ -56,7 +58,7 @@ Forma Pascal: `CantidadDeDinero`. Forma Camel: `fechaDeInicio`. Acrónimos: dos 
 | M2 | Mensaje con un actor | Prosa corta: infinitivo con mayúscula inicial, sin paréntesis | `Crear horario` | P7 p. 13, F5 | Error |
 | M3 | Mensaje entre objetos | Firma: `nombre(argumentos)`, verbo en infinitivo y forma Camel | `validarCursos(cursos)` | F3 p. 577, F5 | Error |
 | M4 | Mensaje con sistema externo | Igual que entre objetos | `consultarUsuario(id)` | F3 p. 577 | Error |
-| M5 | Respuesta entre objetos | Sustantivo en forma Camel, o `destino = nombre` | `datosDelUsuario` | F3 p. 577 | Error |
+| M5 | Respuesta entre objetos | Prosa corta sin paréntesis | `lista de inmuebles`, `OK` | R1 | Error |
 | M6 | Respuesta a un actor | Prosa corta, como M2 | `Mostrar confirmación` | F5 | Error |
 | M7 | Destino de una respuesta | Vuelve a quien hizo la llamada | | F4 | Error |
 | M8 | Respuesta obvia | No se modela | | F5 | Manual |
@@ -65,6 +67,7 @@ Forma Pascal: `CantidadDeDinero`. Forma Camel: `fechaDeInicio`. Acrónimos: dos 
 | M11 | Operaciones del `DC` | Cada mensaje recibido por una clase es una operación suya | | F4 | Generador |
 | M12 | Nombres de actores y clases | Los mismos que en el UCS y el diagrama de clases | | F5 | Bloquea |
 | M13 | Responsabilidad | Cada mensaje llega al objeto que tiene los datos | | F4 | Manual |
+| M14 | Mensaje a la base de datos | Prosa corta en minúsculas, sin paréntesis | `consultar inmuebles` | R1 | Error |
 
 ## Diagrama de estados
 
@@ -89,6 +92,8 @@ Forma Pascal: `CantidadDeDinero`. Forma Camel: `fechaDeInicio`. Acrónimos: dos 
 | F1 dice que agregación y composición no llevan nombre. P6 p. 11 dice que se puede añadir. | Se permite con aviso. |
 | F1 pide forma Pascal para operaciones de sistema. F5 pide la convención del lenguaje. | Forma Camel en clases y mensajes: F1 se refiere a operaciones de sistema, que estos diagramas no usan. |
 | P7 p. 6 muestra mensajes como `Validar cursos seleccionados()`. F3 y F5 piden firma. | Firma, como en M3. El ejemplo de la práctica no fija una regla. |
+| F3 pide respuestas como nombres o asignaciones. R1 las escribe en prosa (`lista de inmuebles`, `OK`). | Prosa (M5): manda la referencia de la profesora. |
+| P7 pide un diagrama por subflujo (S1), prohíbe `database` (S15), nombra `GUI<Nombre>` (S9) y deja el sistema externo a la entidad (S7). R1 junta los flujos con `alt`, usa `database`, `Pantalla X` y el control habla con la base. | Se sigue R1 en `rup-diagrama-secuencias`. El validador acepta las dos formas de nombre. |
 
 ## Lo que no se pudo verificar
 

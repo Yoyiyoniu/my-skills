@@ -6,7 +6,7 @@ Qué va en cada sección, según la plantilla RUP, y qué campo del JSON la llen
 |---|---|---|
 | 1. Nombre | `contenido.nombre` | Verbo en infinitivo y objeto, desde la perspectiva del actor que lo inicia. |
 | 1.1 Breve descripción | `descripcion` | El papel y propósito del caso de uso en un párrafo. |
-| 2.1 Flujo básico | `inicio`, `flujo_basico` | Qué hace el actor para iniciar y el diálogo entre actor y Sistema. Describe qué ocurre, no cómo ni por qué. |
+| 2.1 Flujo básico | `inicio`, `flujo_basico` | Describe el comportamiento del sistema: qué hace el sistema y sus estados. No describe lo que mira el usuario, la interacción ni cómo van pasando las cosas. |
 | 2.2 Flujos alternos | `flujos_alternos` | Excepciones y variantes. Cada uno dice dónde comienza y cómo termina. |
 | 3. Requerimientos especiales | `requerimientos_especiales` | Requisitos no funcionales propios de este caso de uso. Los transversales van en la Especificación Suplementaria. |
 | 4. Precondiciones | `precondiciones` | Estado necesario para empezar. |

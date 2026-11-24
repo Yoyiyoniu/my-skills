@@ -1,0 +1,41 @@
+{
+  "proyecto": {"nombre": "Sistema de Biblioteca", "siglas": "SB"},
+  "redaccion": {"humanizer_aplicado": false},
+  "fuentes": {"dominio": ".claude/skills/rup-diagrama-dominio/assets/ejemplo.json"},
+  "contenido": {
+    "sistema": "Sistema de Biblioteca",
+    "descripcion": "Registra libros, presta a usuarios universitarios vigentes y cobra multas por devoluciones tardías.",
+    "paquetes": [
+      {
+        "nombre": "Catálogo",
+        "descripcion": "Libros que registra el Bibliotecario y que el usuario consulta.",
+        "clases": [{"nombre": "Libro", "visibilidad": "+", "origen": "dominio"}]
+      },
+      {
+        "nombre": "Préstamos",
+        "descripcion": "Préstamos de libros y multas por devolverlos vencidos.",
+        "clases": [
+          {"nombre": "Prestamo", "visibilidad": "+", "origen": "dominio"},
+          {"nombre": "Multa", "visibilidad": "+", "origen": "dominio"}
+        ]
+      },
+      {
+        "nombre": "Usuarios",
+        "descripcion": "Usuarios universitarios con derecho a préstamo.",
+        "clases": [
+          {"nombre": "Usuario", "visibilidad": "+", "origen": "dominio"},
+          {"nombre": "Estudiante", "visibilidad": "+", "origen": "dominio"},
+          {"nombre": "Docente", "visibilidad": "+", "origen": "dominio"}
+        ]
+      }
+    ],
+    "externos": [
+      {"nombre": "Sistema de Inscripción", "descripcion": "Confirma que el usuario está inscrito en el ciclo vigente."}
+    ],
+    "dependencias": [
+      {"de": "Préstamos", "a": "Catálogo", "tipo": "import", "clases": ["Libro"]},
+      {"de": "Préstamos", "a": "Usuarios", "tipo": "import", "clases": ["Usuario"]},
+      {"de": "Usuarios", "a": "Sistema de Inscripción", "tipo": "access"}
+    ]
+  }
+}

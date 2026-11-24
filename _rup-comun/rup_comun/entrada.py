@@ -27,7 +27,7 @@ ESQUEMA_BASE = {
     "redaccion": Opcional({"humanizer_aplicado": bool, "revision_confirmada": Opcional(bool)}),
 }
 
-_NOMBRES = {str: "texto", int: "número entero", bool: "booleano"}
+_NOMBRES = {str: "texto", int: "número entero", bool: "booleano", list: "una lista", dict: "un objeto"}
 
 
 def cargar(ruta):

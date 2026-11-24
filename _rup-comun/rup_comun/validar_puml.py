@@ -13,13 +13,17 @@ AVISO = "aviso"
 SECUENCIA = "secuencia"
 CLASES = "clases"
 ESTADOS = "estados"
+PAQUETES = "paquetes"
+DISENO_SEC = "diseno-secuencia"
+DISENO_CLASES = "diseno-clases"
 
 PERMITIDOS = {
     "actor": {"boundary"},
     "boundary": {"actor", "control", "boundary"},
-    "control": {"boundary", "control", "entity"},
-    "entity": {"control", "entity", "externo"},
-    "externo": {"entity"},
+    "control": {"boundary", "control", "entity", "basedatos", "externo"},
+    "entity": {"control", "entity", "externo", "basedatos"},
+    "basedatos": {"control", "entity"},
+    "externo": {"entity", "control"},
 }
 COMUNES = re.compile(r"^(title|hide|show|skinparam|scale|autonumber|left to right|top to bottom|header|footer|legend|"
                      r"end legend|caption|!)\b", re.I)
@@ -49,11 +53,11 @@ PASCAL = re.compile(rf"^[{_MAY}][{_LETRA}0-9]*$")
 CAMEL = re.compile(rf"^[a-záéíóúñü][{_LETRA}0-9]*$")
 PRIMERA_PALABRA = re.compile(r"^[a-záéíóúñü]+")
 FIRMA = re.compile(rf"^([{_LETRA}_][\w]*)\s*\((.*)\)\s*(?::\s*(\S.*))?$")
-RESPUESTA = re.compile(rf"^[a-záéíóúñü][{_LETRA}0-9]*(\s*=\s*[a-záéíóúñü][{_LETRA}0-9]*)?$")
 ESTEREOTIPO_MENSAJE = re.compile(r"^<<\s*(create|destroy)\s*>>\s*", re.I)
 SEPARADOR = re.compile(r"^(--|\.\.|==|__)")
 MODIFICADOR = re.compile(r"\{(static|abstract|classifier|field|method)\}\s*", re.I)
 VISIBILIDAD = re.compile(r"^[+\-#~]\s*")
+SNAKE = re.compile(r"^[a-záéíóúñü_][a-záéíóúñü0-9_]*[?!]?$")
 BOOLEANOS = {"booleano", "boolean", "bool", "logico", "lógico"}
 VERBOS_BOOLEANOS = {"es", "esta", "está", "estan", "están", "tiene", "puede", "ha", "hay", "debe", "requiere", "permite",
                     "incluye", "acepta", "admite", "cuenta", "usa", "contiene", "existe", "fue", "son"}
@@ -118,6 +122,13 @@ def _estructura(texto):
 
 
 def detectar(texto):
+    if (re.search(r"^\s*package\s", texto, re.M | re.I) and re.search(r"^\s*note\s+\w+\s+of\s", texto, re.M | re.I)
+            and not re.search(r"^\s*(abstract\s+)?class\s", texto, re.M | re.I)):
+        return PAQUETES
+    if re.search(r"^title .*\bDDS\b", texto, re.M | re.I):
+        return DISENO_SEC
+    if re.search(r"^title .*\bDDC\b", texto, re.M | re.I):
+        return DISENO_CLASES
     if re.search(r"^\s*(boundary|control|entity|database|participant|actor)\s", texto, re.M | re.I):
         return SECUENCIA
     if re.search(r"^\s*(\[\*\]\s*-|state\s)|-->\s*\[\*\]", texto, re.M | re.I):
@@ -136,17 +147,19 @@ def _revisar_participante(numero, m, participantes):
     estereotipo = (m.group(6) or "").lower()
     if tipo == "actor" and "sistema" in estereotipo:
         tipo = "externo"
-    if tipo in ("database", "collections", "queue"):
+    if tipo == "database":
+        tipo = "basedatos"
+    elif tipo in ("collections", "queue"):
         problemas.append(Problema(numero, "P7-ENTIDAD", f"«{visible}» usa {tipo}: declara una entidad con entity", ERROR))
         tipo = "entity"
     elif tipo == "participant":
         problemas.append(Problema(numero, "P7-ESTEREOTIPO",
                                   f"«{visible}» no tiene estereotipo: usa actor, boundary, control o entity", ERROR))
         tipo = "desconocido"
-    if tipo == "boundary" and not re.match(r"^GUI[^\s]+$", clase):
-        problemas.append(Problema(numero, "P7-LIMITE", f"El límite «{clase}» debe llamarse GUI<Nombre>", ERROR))
-    if tipo == "control" and not re.match(r"^Control[^\s]+$", clase):
-        problemas.append(Problema(numero, "P7-CONTROL", f"El control «{clase}» debe llamarse Control<Nombre>", ERROR))
+    if tipo == "boundary" and not re.match(r"^(GUI\S+|Pantalla \S.*)$", clase):
+        problemas.append(Problema(numero, "P7-LIMITE", f"El límite «{clase}» debe llamarse «Pantalla <Nombre>» o GUI<Nombre>", ERROR))
+    if tipo == "control" and not re.match(r"^Control ?\S.*$", clase):
+        problemas.append(Problema(numero, "P7-CONTROL", f"El control «{clase}» debe llamarse «Control <Nombre>»", ERROR))
     if not participantes and tipo != "actor":
         problemas.append(Problema(numero, "P7-ORDEN", f"«{visible}» va primero: el actor que inicia debe ir a la izquierda",
                                   ERROR))
@@ -181,14 +194,20 @@ def _revisar_mensaje_texto(numero, origen, destino, es_respuesta, texto, partici
     tipos = (participantes[origen], participantes[destino])
     if "actor" in tipos:
         regla = "M6" if es_respuesta and tipos[1] == "actor" else "M2"
-        if not texto or not texto[0].isupper() or "(" in texto:
-            return [Problema(numero, regla, f"El mensaje «{texto}» con un actor debe ser prosa corta con mayúscula y sin "
-                                            "paréntesis, como «Crear horario»", ERROR)]
+        citado = len(texto) > 2 and texto[0] == texto[-1] == '"'
+        if not texto or "(" in texto or not (citado or texto[0].isupper()):
+            return [Problema(numero, regla, f"El mensaje «{texto}» con un actor debe ser prosa corta con mayúscula, o un texto "
+                                            "entre comillas, sin paréntesis, como «Crear horario»", ERROR)]
         return []
     if es_respuesta:
-        if not RESPUESTA.match(texto):
-            return [Problema(numero, "M5", f"La respuesta «{texto}» debe ser un nombre en forma Camel, como «datosDelUsuario», "
-                                           "o «destino = nombre»", ERROR)]
+        if not texto or "(" in texto:
+            return [Problema(numero, "M5", f"La respuesta «{texto}» debe ser prosa corta sin paréntesis, como «lista de "
+                                           "inmuebles» u «OK»", ERROR)]
+        return []
+    if tipos[1] == "basedatos":
+        if not texto or "(" in texto or not texto[0].islower():
+            return [Problema(numero, "M14", f"El mensaje «{texto}» a la base de datos debe ser prosa en minúsculas y sin "
+                                            "paréntesis, como «consultar inmuebles»", ERROR)]
         return []
     regla = "M4" if "externo" in tipos else "M3"
     m = FIRMA.match(texto)
@@ -210,14 +229,14 @@ def _revisar_respuesta(numero, origen, destino, pila):
     return [Problema(numero, "M7", f"La respuesta de «{origen}» a «{destino}» no tiene una llamada pendiente", AVISO)]
 
 
-def _revisar_escritura(numero, m, participantes, pila, primero):
+def _revisar_escritura(numero, m, participantes, pila, primero, revisar_texto=_revisar_mensaje_texto):
     origen, destino, es_respuesta = _sentido(m)
     if origen not in participantes or destino not in participantes:
         return []
     problemas = []
     if primero and participantes[origen] != "actor":
         problemas.append(Problema(numero, "M1", f"El primer mensaje sale de «{origen}»: debe enviarlo el actor que inicia", ERROR))
-    problemas += _revisar_mensaje_texto(numero, origen, destino, es_respuesta, (m.group(4) or "").strip(), participantes)
+    problemas += revisar_texto(numero, origen, destino, es_respuesta, (m.group(4) or "").strip(), participantes)
     if es_respuesta:
         problemas += _revisar_respuesta(numero, origen, destino, pila)
     elif origen != destino:
@@ -225,7 +244,7 @@ def _revisar_escritura(numero, m, participantes, pila, primero):
     return problemas
 
 
-def _secuencia(lineas):
+def _secuencia(lineas, revisar_texto=_revisar_mensaje_texto):
     problemas, participantes, bloques, pila = [], {}, [], []
     primero = True
     for numero, linea in lineas:
@@ -242,10 +261,12 @@ def _secuencia(lineas):
             problemas += _revisar_participante(numero, m, participantes)
         elif BLOQUE.match(linea):
             if not linea.lower().startswith("ref"):
-                bloques.append((numero, linea.split()[0]))
+                bloques.append((numero, linea.split()[0], list(pila)))
         elif re.match(r"^else\b", linea, re.I):
             if not bloques:
                 problemas.append(Problema(numero, "ESTRUCTURA", "else fuera de un bloque", ERROR))
+            else:
+                pila[:] = bloques[-1][2]
         elif re.match(r"^end$", linea, re.I):
             if bloques:
                 bloques.pop()
@@ -258,11 +279,11 @@ def _secuencia(lineas):
             m = MENSAJE.match(linea)
             if m:
                 problemas += _revisar_mensaje(numero, m, participantes)
-                problemas += _revisar_escritura(numero, m, participantes, pila, primero)
+                problemas += _revisar_escritura(numero, m, participantes, pila, primero, revisar_texto)
                 primero = False
             else:
                 problemas.append(Problema(numero, "SINTAXIS", f"Línea no reconocida: {linea[:60]}", AVISO))
-    problemas += [Problema(n, "ESTRUCTURA", f"El bloque {b} no tiene end", ERROR) for n, b in bloques]
+    problemas += [Problema(n, "ESTRUCTURA", f"El bloque {b} no tiene end", ERROR) for n, b, _ in bloques]
     return problemas
 
 
@@ -574,8 +595,355 @@ def _estados(lineas):
     return problemas
 
 
+PAQUETE = re.compile(r'^package\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*(?:<<\s*([^>]+?)\s*>>)?\s*(\{)?\s*(\})?$',
+                     re.I)
+NOTA_DE = re.compile(r"^note\s+(?:top|bottom|left|right)\s+of\s+(\w+)\s*$", re.I)
+CLASE_EN_NOTA = re.compile(r"^([+#\-~])?\s*([\wÁÉÍÓÚÑÜáéíóúñü]+)$")
+DEPENDENCIA = re.compile(r'^(\w+)\s*\.\.>\s*(\w+)(?:\s*:\s*(.*))?$')
+GENERALIZACION = re.compile(r'^(\w+)\s*(--\|>|<\|--)\s*(\w+)$')
+FLECHA_SOLIDA = re.compile(r'^(\w+)\s*(-->|<--|--|\.\.)\s*(\w+)(?:\s*:.*)?$')
+ESTEREOTIPO_DEPENDENCIA = re.compile(r"^(?:<<|«)\s*(import|access)\s*(?:>>|»)$", re.I)
+
+
+def _ciclo_paquetes(aristas):
+    estado, pila = {}, []
+
+    def visitar(nodo):
+        estado[nodo] = 1
+        pila.append(nodo)
+        for siguiente in sorted(aristas.get(nodo, ())):
+            if estado.get(siguiente) == 1:
+                return pila[pila.index(siguiente):] + [siguiente]
+            if siguiente not in estado:
+                ruta = visitar(siguiente)
+                if ruta:
+                    return ruta
+        pila.pop()
+        estado[nodo] = 2
+        return None
+
+    for nodo in sorted(aristas):
+        if nodo not in estado:
+            ruta = visitar(nodo)
+            if ruta:
+                return ruta
+    return None
+
+
+def _paquetes(texto):
+    """Reglas de la práctica 10 sobre un diagrama de paquetes."""
+    problemas = []
+    paquetes = {}     # id -> {"nombre", "linea", "externo", "padre"}
+    pila = []         # ids de los paquetes abiertos
+    notas = {}        # id -> [(linea, visibilidad, clase)]
+    dependencias = [] # (linea, de, a)
+    en_nota = None
+    for numero, cruda in enumerate(texto.splitlines(), 1):
+        linea = cruda.strip()
+        if en_nota is not None:
+            if re.match(r"^end\s*note$", linea, re.I):
+                en_nota = None
+                continue
+            if not linea:
+                continue
+            m = CLASE_EN_NOTA.match(linea)
+            if not m:
+                problemas.append(Problema(numero, "P10-NOTA", f"«{linea[:60]}» no es un nombre de clase", AVISO))
+                continue
+            if not m.group(1):
+                problemas.append(Problema(numero, "P10-VISIBILIDAD", f"«{m.group(2)}» no indica visibilidad (+, # o -)", AVISO))
+            notas.setdefault(en_nota, []).append((numero, m.group(1) or "+", m.group(2)))
+            continue
+        if not linea or linea.startswith("'") or linea.startswith("@"):
+            continue
+        m = PAQUETE.match(linea)
+        if m:
+            ident = m.group(2) or m.group(3) or _limpiar(m.group(1))
+            externo = "externo" in (m.group(4) or "").lower()
+            paquetes[ident] = {"nombre": m.group(1) or m.group(3), "linea": numero, "externo": externo,
+                               "padre": pila[-1] if pila else None}
+            if m.group(5) and not m.group(6):
+                pila.append(ident)
+            continue
+        if linea == "}":
+            if pila:
+                pila.pop()
+            continue
+        m = NOTA_DE.match(linea)
+        if m:
+            en_nota = m.group(1)
+            notas.setdefault(en_nota, [])
+            notas[en_nota].append((numero, None, None))
+            continue
+        m = DEPENDENCIA.match(linea)
+        if m:
+            etiqueta = (m.group(3) or "").strip()
+            if not ESTEREOTIPO_DEPENDENCIA.match(etiqueta):
+                problemas.append(Problema(numero, "P10-ESTEREOTIPO", f"La dependencia de «{m.group(1)}» a «{m.group(2)}» "
+                                                                     "debe llevar «import» o «access»", ERROR))
+            dependencias.append((numero, m.group(1), m.group(2)))
+            continue
+        m = GENERALIZACION.match(linea)
+        if m:
+            dependencias.append((numero, None, None))
+            for ident in (m.group(1), m.group(3)):
+                if ident not in paquetes:
+                    problemas.append(Problema(numero, "P10-DEFINIDO", f"El paquete «{ident}» no está definido", ERROR))
+            continue
+        m = FLECHA_SOLIDA.match(linea)
+        if m:
+            problemas.append(Problema(numero, "P10-ESTEREOTIPO", f"Entre «{m.group(1)}» y «{m.group(3)}» use una "
+                                                                 "dependencia punteada ..> con «import» o «access»", ERROR))
+            continue
+        if not COMUNES.match(linea):
+            problemas.append(Problema(numero, "SINTAXIS", f"Línea no reconocida: {linea[:60]}", AVISO))
+    if en_nota is not None:
+        problemas.append(Problema(len(texto.splitlines()), "ESTRUCTURA", "Una nota no tiene «end note»", ERROR))
+    contenedores = {p["padre"] for p in paquetes.values() if p["padre"]}
+    duenos = {}
+    for ident, entradas in notas.items():
+        primera = entradas[0][0]
+        clases = [e for e in entradas if e[2]]
+        if ident not in paquetes:
+            problemas.append(Problema(primera, "P10-NOTA", f"La nota es de «{ident}», que no es un paquete definido", ERROR))
+            continue
+        if paquetes[ident]["externo"] and clases:
+            problemas.append(Problema(primera, "P10-EXTERNO", f"«{paquetes[ident]['nombre']}» es un sistema externo y no "
+                                                              "debe tener clases", ERROR))
+        for numero, _, clase in clases:
+            duenos.setdefault(clase, []).append((numero, ident))
+    for ident, p in paquetes.items():
+        if p["externo"] or ident in contenedores:
+            continue
+        if not [e for e in notas.get(ident, []) if e[2]]:
+            problemas.append(Problema(p["linea"], "P10-NOTA", f"El paquete «{p['nombre']}» no tiene una nota con sus clases",
+                                      ERROR))
+    for clase, lugares in duenos.items():
+        if len({i for _, i in lugares}) > 1:
+            nombres = ", ".join(paquetes[i]["nombre"] for _, i in lugares)
+            problemas.append(Problema(lugares[1][0], "P10-REPETIDA", f"La clase «{clase}» está en varios paquetes: {nombres}",
+                                      ERROR))
+    aristas = {}
+    for numero, de, a in dependencias:
+        if de is None:
+            continue
+        for ident in (de, a):
+            if ident not in paquetes:
+                problemas.append(Problema(numero, "P10-DEFINIDO", f"El paquete «{ident}» no está definido", ERROR))
+        aristas.setdefault(de, set()).add(a)
+    ruta = _ciclo_paquetes(aristas)
+    if ruta:
+        primera = min(n for n, de, a in dependencias if de in ruta and a in ruta)
+        nombres = " → ".join(paquetes.get(i, {"nombre": i})["nombre"] for i in ruta)
+        problemas.append(Problema(primera, "P10-CICLO", f"Las dependencias forman un ciclo: {nombres}", ERROR))
+    internos = [i for i, p in paquetes.items() if not p["externo"] and i not in contenedores]
+    for ident in internos:
+        destinos = {a for a in aristas.get(ident, ()) if a in internos}
+        if len(internos) >= 4 and len(destinos) > (len(internos) - 1) / 2:
+            problemas.append(Problema(paquetes[ident]["linea"], "P10-ACOPLAMIENTO",
+                                      f"«{paquetes[ident]['nombre']}» depende de {len(destinos)} de {len(internos) - 1} "
+                                      "paquetes: considere reubicar sus clases", AVISO))
+    return problemas
+
+
+# Realización de casos de uso de diseño (práctica 8): firmas Java en camelCase.
+
+def _norm_firma(texto):
+    return re.sub(r"\s+", "", VISIBILIDAD.sub("", texto))
+
+
+def _revisar_mensaje_texto_diseno(numero, origen, destino, es_respuesta, texto, participantes):
+    """DD1: entre objetos el mensaje es una firma Java; con un actor y en las respuestas, prosa."""
+    texto = ESTEREOTIPO_MENSAJE.sub("", texto).strip()
+    if _pendiente(texto):
+        return []
+    tipos = (participantes[origen], participantes[destino])
+    if "actor" in tipos:
+        regla = "M6" if es_respuesta and tipos[1] == "actor" else "M2"
+        citado = len(texto) > 2 and texto[0] == texto[-1] == '"'
+        if not texto or "(" in texto or not (citado or texto[0].isupper()):
+            return [Problema(numero, regla, f"El mensaje «{texto}» con un actor debe ser prosa corta con mayúscula, o un texto "
+                                            "entre comillas, sin paréntesis, como «Confirmar préstamo»", ERROR)]
+        return []
+    if es_respuesta:
+        if not texto or "(" in texto:
+            return [Problema(numero, "M5", f"La respuesta «{texto}» debe ser prosa corta sin paréntesis, como «lista de "
+                                           "préstamos» u «OK»", ERROR)]
+        return []
+    m = FIRMA.match(texto)
+    if not m or not CAMEL.match(m.group(1)):
+        return [Problema(numero, "DD1", f"El mensaje «{texto}» debe ser una firma Java en camelCase, como "
+                                        "«registrarPrestamo(usuario, libros)»", ERROR)]
+    return []
+
+
+CLASE_DIS = re.compile(r'^class\s+"([^"]+)"\s+as\s+(\w+)\s*(?:<<\s*(\w+)\s*>>)?\s*(\{)?\s*$', re.I)
+ATRIBUTO_DIS = re.compile(r"^([^:\]]+?)\s*(?::\s*(\S+))?\s*(?:\[([^\]]*)\])?$")
+
+
+def _revisar_miembro_diseno(numero, texto):
+    """DD2 y DD3: método o atributo de una clase de diseño, en Java."""
+    if _pendiente(texto) or SEPARADOR.match(texto):
+        return []
+    texto = VISIBILIDAD.sub("", MODIFICADOR.sub("", texto)).strip()
+    if not texto:
+        return []
+    if "(" in texto:
+        m = FIRMA.match(texto)
+        if not m or not CAMEL.match(m.group(1)):
+            return [Problema(numero, "DD2", f"El método «{texto}» debe ser una firma Java con visibilidad, como "
+                                            "«+ registrarPrestamo(usuario, libros)»", ERROR)]
+        return []
+    m = ATRIBUTO_DIS.match(texto)
+    if not m or not CAMEL.match(m.group(1).strip()):
+        return [Problema(numero, "DD3", f"El atributo «{texto}» debe escribirse «nombre : Tipo [min..max]» en camelCase, "
+                                        "como «- titulo : String»", ERROR)]
+    problemas = []
+    if not m.group(2) or _pendiente(m.group(2)):
+        if not m.group(2):
+            problemas.append(Problema(numero, "DD3", f"El atributo «{m.group(1)}» no tiene tipo: «- {m.group(1)} : String» o "
+                                                     "[PENDIENTE: tipo]", ERROR))
+    elif not PASCAL.match(m.group(2)):
+        problemas.append(Problema(numero, "DD3", f"El tipo «{m.group(2)}» de «{m.group(1)}» debe ser una clase de Java o del "
+                                                 "dominio en forma Pascal", AVISO))
+    if m.group(3) is not None and m.group(3).strip() and not MULTIPLICIDAD.match(m.group(3).strip()):
+        problemas.append(Problema(numero, "DD6", f"Multiplicidad inválida en el atributo «{m.group(1)}»: «{m.group(3)}»", ERROR))
+    elif m.group(3) and m.group(3).strip() == "*":
+        problemas.append(Problema(numero, "DD6", f"Multiplicidad «*» en «{m.group(1)}»: escribe el rango, como «0..*»", AVISO))
+    return problemas
+
+
+def _clases_diseno(lineas):
+    """DDC: clases `class "Nombre" as Id <<estereotipo>>` con métodos y atributos Java."""
+    problemas, clases, relaciones, miembros = [], {}, [], {}
+    actual = None
+    for numero, linea in lineas:
+        if actual:
+            if linea.startswith("}"):
+                actual = None
+            else:
+                miembros[actual].append((numero, linea))
+            continue
+        m = CLASE_DIS.match(linea)
+        if m:
+            nombre, ident, estereotipo, abre = m.group(1), m.group(2), m.group(3), m.group(4)
+            if not estereotipo:
+                problemas.append(Problema(numero, "P7-ESTEREOTIPO", f"La clase «{nombre}» no tiene estereotipo: usa boundary, "
+                                                                    "control o entity", ERROR))
+            clases[ident] = (nombre, numero)
+            miembros.setdefault(ident, [])
+            if abre:
+                actual = ident
+            continue
+        m = RELACION.match(linea)
+        if m:
+            relaciones.append((numero, linea, m))
+        elif not COMUNES.match(linea):
+            problemas.append(Problema(numero, "SINTAXIS", f"Línea no reconocida: {linea[:60]}", AVISO))
+    con_relacion = set()
+    for numero, linea, m in relaciones:
+        problemas += _revisar_relacion(numero, linea, m, clases)
+        con_relacion |= {_limpiar(m.group(1)), _limpiar(m.group(5))}
+    for ident, lista in miembros.items():
+        for numero, cruda in lista:
+            problemas += _revisar_miembro_diseno(numero, cruda)
+    for ident, (nombre, numero) in clases.items():
+        if ident not in con_relacion:
+            problemas.append(Problema(numero, "P6-AISLADA", f"La clase «{nombre}» no participa en ninguna relación", AVISO))
+    return problemas
+
+
+def llamadas_recibidas(texto):
+    """DDS: [(clase, firma)] con las llamadas que recibe cada clase, sin repetir."""
+    participantes, visibles, recibidas = {}, {}, []
+    for _, linea in _lineas(texto):
+        creacion = re.match(r"^create\s+(.+)$", linea, re.I)
+        if creacion:
+            m = PARTICIPANTE.match(creacion.group(1))
+            if m:
+                _revisar_participante(1, m, participantes)
+            continue
+        m = PARTICIPANTE.match(linea)
+        if m:
+            _revisar_participante(1, m, participantes)
+            ident = _limpiar(m.group(3) or m.group(4) or m.group(2))
+            visibles[ident] = _limpiar(m.group(2) or m.group(5) or m.group(4)).split(":")[-1].strip()
+            continue
+        m = MENSAJE.match(linea)
+        if not m:
+            continue
+        origen, destino, es_respuesta = _sentido(m)
+        if origen not in participantes or destino not in participantes:
+            continue
+        if es_respuesta or origen == destino or "actor" in (participantes[origen], participantes[destino]):
+            continue
+        if participantes[destino] == "externo":
+            continue  # el sistema externo no es una clase del DDC
+        texto_m = ESTEREOTIPO_MENSAJE.sub("", (m.group(4) or "")).strip()
+        if texto_m and not _pendiente(texto_m):
+            recibidas.append((visibles.get(destino, destino), _norm_firma(texto_m), texto_m))
+    return list(dict.fromkeys(recibidas))
+
+
+def coherencia_diseno(ds, dc):
+    """DD4 y DD5 entre un DDS y un DDC."""
+    problemas, metodos, actual = [], {}, None
+    for numero, linea in _lineas(dc):
+        m = CLASE_DIS.match(linea)
+        if m:
+            actual = m.group(1)
+            metodos.setdefault(actual, [])
+            continue
+        if actual:
+            if linea.startswith("}"):
+                actual = None
+            elif "(" in linea:
+                firma = _norm_firma(linea)
+                coincidencia = FIRMA.match(firma)
+                if coincidencia and CAMEL.match(coincidencia.group(1)):
+                    metodos[actual].append((numero, firma))
+    for clase, firma, texto in llamadas_recibidas(ds):
+        if clase not in metodos:
+            problemas.append(Problema(1, "DD4", f"«{clase}» recibe «{texto}» y no tiene clase en el DDC", ERROR))
+        elif firma not in {f for _, f in metodos[clase]}:
+            problemas.append(Problema(1, "DD4", f"«{clase}» recibe «{texto}» y no lo declara como método", ERROR))
+    recibidas = llamadas_recibidas(ds)
+    for clase, lista in metodos.items():
+        for numero, firma in lista:
+            if not any(c == clase and f == firma for c, f, _ in recibidas):
+                problemas.append(Problema(numero, "DD5", f"El método «{firma}» de «{clase}» no recibe llamadas en las "
+                                                         "secuencias de diseño", AVISO))
+    return problemas
+
+
+def entidades_diseno(texto):
+    """[(nombre, línea)] de las líneas de vida `entity` declaradas en un DDS."""
+    entidades = []
+    for numero, linea in _lineas(texto):
+        m = PARTICIPANTE.match(linea)
+        if m and m.group(1).lower() == "entity":
+            visible = m.group(2) or m.group(5) or m.group(4)
+            entidades.append((_limpiar(visible.split(":")[-1].strip()), numero))
+    return entidades
+
+
+def cobertura_entidades_diseno(ds, dc):
+    """DD7: cada entidad del DDS se declara como clase `<<entity>>` en el DDC."""
+    declaradas = set()
+    for _, linea in _lineas(dc):
+        m = CLASE_DIS.match(linea)
+        if m and (m.group(3) or "").lower() == "entity":
+            declaradas.add(m.group(1))
+    return [Problema(linea, "DD7", f"La entidad «{nombre}» del DDS no tiene clase <<entity>> en el DDC", ERROR)
+            for nombre, linea in entidades_diseno(ds) if nombre not in declaradas]
+
+
 def analizar(texto, tipo=None):
     """Devuelve los problemas del texto, ordenados por línea."""
     problemas, lineas = _estructura(texto)
-    revisar = {SECUENCIA: _secuencia, CLASES: _clases, ESTADOS: _estados}[tipo or detectar(texto)]
+    tipo = tipo or detectar(texto)
+    if tipo == PAQUETES:
+        return sorted(problemas + _paquetes(texto), key=lambda p: p.linea)
+    revisar = {SECUENCIA: _secuencia, CLASES: _clases, ESTADOS: _estados,
+               DISENO_SEC: lambda ls: _secuencia(ls, _revisar_mensaje_texto_diseno), DISENO_CLASES: _clases_diseno}[tipo]
     return sorted(problemas + revisar(lineas), key=lambda p: p.linea)
