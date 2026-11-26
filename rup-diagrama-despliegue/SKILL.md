@@ -32,12 +32,13 @@ Cada vez que el usuario responda, guarda la pregunta y su respuesta textual ante
 
 1. **Reúne la topología.** Pregunta qué nodos tiene el sistema y qué software ejecuta cada uno para clasificarlos como procesador o dispositivo.
 2. **Identifica artefactos** y asígnelos al nodo que los ejecuta. Si el dato no viene de una fuente, márcalo como pendiente.
-3. **Define los conectores** entre nodos y pregunta el protocolo o tipo de conexión de cada uno.
-4. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. Incluye `fuentes` para que se sepa de dónde salen los nodos.
+3. **Define los conectores** entre nodos y pregunta el protocolo o tipo de conexión de cada uno. Si un componente ofrece una interfaz, declárala en `puertos` y únela con `enlaces` desde quien la usa; son líneas punteadas, no conectores de red.
+4. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. Incluye `fuentes` para que se sepa de dónde salen los nodos. Si el sistema tiene muchos elementos, usa `vista: "general"` para la topología y `vista: "componentes"` para las interfaces: son dos `.puml` complementarios y evita que las líneas se crucen.
 5. **Revisa** desde la raíz del proyecto consumidor:
    ```bash
    python3 /home/yoyoz/dev/my-skills/rup-diagrama-despliegue/scripts/generar.py entrada.json --solo-lint
    ```
+   Si el JSON está en `docs/rup/fuentes/` y el registro en la carpeta del diagrama, añade `--registro docs/diagrama-despliegue/preguntas-respuestas.md`.
 6. **Texto:** pasa las descripciones por la skill `humanizer` y pon `redaccion.humanizer_aplicado: true`. Los nombres de nodos y artefactos son etiquetas y no pasan por ella.
 7. **Genera:**
    ```bash

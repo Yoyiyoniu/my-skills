@@ -37,8 +37,10 @@ La práctica distingue ambos por el software que ejecutan, no por el hardware: e
 |---|---|
 | Procesador | `node "Servidor de aplicaciones" as Servidor <<processor>> { ... }` |
 | Dispositivo | `node "Lector de código" as Lector <<device>>` |
-| Artefacto | `artifact "Sistema de Biblioteca" as Sistema` dentro del nodo |
+| Artefacto | `artifact "Sistema de Biblioteca" as Sistema <<artifact>>` dentro del nodo |
 | Componente | `component "Gestión de contratos" as Gestiondecontratos <<component>>` dentro del nodo |
+| Puerto | `port "iFirmaContrato" as iFirmaContrato` dentro de un componente |
+| Enlace a puerto | `Gestiondecontratos ..> iFirmaContrato : firma de contrato` |
 | Conector | `Servidor -- Lector : HTTPS` |
 | Encabezado | `title DD <Sistema>` y una línea de comentario con la descripción |
 

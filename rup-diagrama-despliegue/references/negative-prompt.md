@@ -14,6 +14,8 @@ NO inventes la clasificación: confirma con el usuario si el nodo ejecuta softwa
 NO dejes un conector sin protocolo o tipo de conexión.
 NO pongas un artefacto fuera del nodo que lo ejecuta.
 NO pongas un componente fuera del nodo que lo ejecuta.
+NO pongas un puerto fuera del componente que lo ofrece.
+NO dejes un enlace con un extremo que no esté declarado.
 NO inventes nodos, artefactos ni conectores: salen del usuario o de sus documentos.
 NO conviertas los cinco parámetros de calidad en errores del validador: son revisión manual.
 NO derives reglas de las páginas 6 a 9: copian otras prácticas.
@@ -32,6 +34,8 @@ NO llames al archivo "Deployment" ni omitas el prefijo DD.
 | Conector sin protocolo | Error | D5 |
 | Artefacto sin nodo declarado | Error | D6 |
 | Componente sin nodo declarado | Error | D6, D9 |
+| Puerto sin componente declarado | Error | D6 |
+| Enlace con extremo no declarado | Error | D1 |
 | Instancia de artefacto sin instancia de nodo | Manual | D7 |
 | Componentes o artefactos no identificados | Manual | D8 |
 | Nodo sin artefactos que le correspondan | Manual | D9 |

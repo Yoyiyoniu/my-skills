@@ -607,8 +607,10 @@ GENERALIZACION = re.compile(r'^(\w+)\s*(--\|>|<\|--)\s*(\w+)$')
 FLECHA_SOLIDA = re.compile(r'^(\w+)\s*(-->|<--|--|\.\.)\s*(\w+)(?:\s*:.*)?$')
 ESTEREOTIPO_DEPENDENCIA = re.compile(r"^(?:<<|«)\s*(import|access)\s*(?:>>|»)$", re.I)
 NODO_DD = re.compile(r'^node\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*(?:<<\s*([^>]+?)\s*>>)?\s*(\{)?\s*$', re.I)
-CONTENIDO_DD = re.compile(r'^(?:artifact|component)\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*(?:<<\s*([^>]+?)\s*>>)?\s*$', re.I)
+CONTENIDO_DD = re.compile(r'^(?:artifact|component)\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*(?:<<\s*([^>]+?)\s*>>)?\s*(\{)?\s*$', re.I)
 CLASE_COMPONENTE_DD = re.compile(r'^class\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*<<\s*component\s*>>\s*$', re.I)
+PORTO_DD = re.compile(r'^port\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*$', re.I)
+ENLACE_DD = re.compile(r'^(\w+)\s*\.\.>\s*(\w+)(?:\s*:\s*(.*))?$')
 CONECTOR_DD = re.compile(r"^(\w+)\s*--\s*(\w+)(?:\s*:\s*(.*))?$")
 
 
@@ -950,6 +952,8 @@ def _despliegue(texto):
     problemas = []
     nodos_declarados = {}
     nodos_abiertos = []
+    componentes_abiertos = []
+    declarados = set()
     for numero, cruda in enumerate(texto.splitlines(), 1):
         linea = cruda.strip()
         if not linea or linea.startswith("'") or linea.startswith("@"):
@@ -962,18 +966,37 @@ def _despliegue(texto):
                 problemas.append(Problema(numero, "D2", f"El nodo «{ident}» no dice si es procesador o dispositivo",
                                           ERROR))
             nodos_declarados[ident] = numero
+            declarados.add(ident)
             if m.group(5):
                 nodos_abiertos.append(ident)
             continue
         if linea == "}":
-            if nodos_abiertos:
+            if componentes_abiertos:
+                componentes_abiertos.pop()
+            elif nodos_abiertos:
                 nodos_abiertos.pop()
             continue
         m = CONTENIDO_DD.match(linea) or CLASE_COMPONENTE_DD.match(linea)
         if m:
+            ident = m.group(2) or m.group(3) or _limpiar(m.group(1))
             if not nodos_abiertos:
-                nombre = m.group(2) or m.group(3) or _limpiar(m.group(1))
-                problemas.append(Problema(numero, "D6", f"El elemento «{nombre}» no está dentro de un nodo", ERROR))
+                problemas.append(Problema(numero, "D6", f"El elemento «{ident}» no está dentro de un nodo", ERROR))
+            declarados.add(ident)
+            if m.re is CONTENIDO_DD and m.group(5):
+                componentes_abiertos.append(ident)
+            continue
+        m = PORTO_DD.match(linea)
+        if m:
+            ident = m.group(2) or m.group(3) or _limpiar(m.group(1))
+            if not componentes_abiertos:
+                problemas.append(Problema(numero, "D6", f"El puerto «{ident}» no está dentro de un componente", ERROR))
+            declarados.add(ident)
+            continue
+        m = ENLACE_DD.match(linea)
+        if m:
+            for ident in (m.group(1), m.group(2)):
+                if ident not in declarados:
+                    problemas.append(Problema(numero, "D1", f"«{ident}» no está declarado", ERROR))
             continue
         m = CONECTOR_DD.match(linea)
         if m:

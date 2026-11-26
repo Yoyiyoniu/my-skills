@@ -58,7 +58,7 @@ def test_ejemplo_genera_sin_errores_ni_avisos(dd, d_dd, tmp_path, capsys):
 def test_texto_exacto_de_nodos_artefactos_y_conectores(dd, d_dd):
     t = texto(dd, d_dd)
     assert 'node "Servidor de aplicaciones" as Servidordeaplicaciones <<processor>> {' in t
-    assert '  artifact "Sistema de Biblioteca" as SistemadeBiblioteca' in t
+    assert '  artifact "Sistema de Biblioteca" as SistemadeBiblioteca <<artifact>>' in t
     assert 'node "Lector de código de barras" as Lectordecodigodebarras <<device>> {' in t
     assert "Servidordeaplicaciones -- Terminaldelbibliotecario : HTTPS" in t
     assert t.startswith("@startuml\ntitle DD Sistema bibliotecario\n") and t.endswith("@enduml\n")
@@ -154,3 +154,49 @@ def test_componente_fuera_de_nodo_informa_D6():
 def test_componente_repetido_se_rechaza(dd, d_dd):
     d_dd["contenido"]["nodos"][0]["componentes"] = [{"nombre": "Cobros"}, {"nombre": "Cobros"}]
     assert "Cobros" in errores_json(dd, d_dd)
+
+
+def test_puerto_dentro_de_componente(dd, d_dd):
+    d_dd["contenido"]["nodos"][0]["componentes"] = [
+        {"nombre": "Pagos y cobros", "puertos": [{"nombre": "iPagoRenta"}]}]
+    t = texto(dd, d_dd)
+    assert '  component "Pagos y cobros" as Pagosycobros <<component>> {' in t
+    assert '    port "iPagoRenta" as iPagoRenta' in t
+    assert v.analizar(t, v.DESPLIEGUE) == []
+
+
+def test_enlace_a_puerto(dd, d_dd):
+    d_dd["contenido"]["nodos"][0]["componentes"] = [
+        {"nombre": "Pagos y cobros", "puertos": [{"nombre": "iPagoRenta"}]}]
+    d_dd["contenido"]["enlaces"] = [
+        {"de": "Terminal del bibliotecario", "a": "iPagoRenta", "etiqueta": "pago"}]
+    t = texto(dd, d_dd)
+    assert "Terminaldelbibliotecario ..> iPagoRenta : pago" in t
+    assert v.analizar(t, v.DESPLIEGUE) == []
+
+
+def test_puerto_fuera_de_componente_informa_D6():
+    t = '@startuml\nnode "A" as A <<processor>>\nport "iPago" as iPago\n@enduml\n'
+    assert ("D6", v.ERROR) in reglas(t)
+
+
+def test_vista_general_omite_componentes_y_enlaces(dd, d_dd):
+    d_dd["vista"] = "general"
+    d_dd["contenido"]["nodos"][0]["componentes"] = [{"nombre": "Pagos y cobros"}]
+    d_dd["contenido"]["enlaces"] = [
+        {"de": "Terminal del bibliotecario", "a": "Pagos y cobros"}]
+    t = texto(dd, d_dd)
+    assert "artifact " in t
+    assert "component " not in t and "..>" not in t
+
+
+def test_vista_componentes_solo_nodos_con_componentes(dd, d_dd):
+    d_dd["vista"] = "componentes"
+    d_dd["contenido"]["nodos"][0]["componentes"] = [
+        {"nombre": "Pagos y cobros", "puertos": [{"nombre": "iPago"}]}]
+    d_dd["contenido"]["enlaces"] = [
+        {"de": "Servidor de aplicaciones", "a": "iPago"}]
+    t = texto(dd, d_dd)
+    assert "component " in t and "port " in t and "..>" in t
+    assert "Terminal del bibliotecario" not in t
+    assert dd.construir(d_dd)[0].nombre.endswith(" - Componentes")
