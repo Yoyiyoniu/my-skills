@@ -1,0 +1,40 @@
+{
+  "proyecto": {"nombre": "Sistema de Biblioteca", "siglas": "SB"},
+  "redaccion": {"humanizer_aplicado": true},
+  "fuentes": {"caso_de_uso": "Práctica 11, Sistema de Biblioteca, p. 10"},
+  "contenido": {
+    "sistema": "Sistema bibliotecario",
+    "descripcion": "Registra libros, presta a usuarios universitarios vigentes y cobra multas por devoluciones tardías.",
+    "nodos": [
+      {
+        "nombre": "Servidor de aplicaciones",
+        "tipo": "procesador",
+        "descripcion": "Ejecuta el sistema y consulta la vigencia de los usuarios al Sistema de Inscripción.",
+        "artefactos": [
+          {"nombre": "Sistema de Biblioteca"},
+          {"nombre": "Base de datos de préstamos"}
+        ]
+      },
+      {
+        "nombre": "Terminal del bibliotecario",
+        "tipo": "procesador",
+        "descripcion": "Permite registrar libros, prestarlos y consultar el catálogo.",
+        "artefactos": [
+          {"nombre": "Interfaz del bibliotecario"}
+        ]
+      },
+      {
+        "nombre": "Lector de código de barras",
+        "tipo": "dispositivo",
+        "descripcion": "Controla la lectura del código de los libros.",
+        "artefactos": [
+          {"nombre": "Control del lector"}
+        ]
+      }
+    ],
+    "conectores": [
+      {"de": "Servidor de aplicaciones", "a": "Terminal del bibliotecario", "protocolo": "HTTPS"},
+      {"de": "Terminal del bibliotecario", "a": "Lector de código de barras", "protocolo": "USB"}
+    ]
+  }
+}

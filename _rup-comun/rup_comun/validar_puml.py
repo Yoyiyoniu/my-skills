@@ -14,6 +14,7 @@ SECUENCIA = "secuencia"
 CLASES = "clases"
 ESTADOS = "estados"
 PAQUETES = "paquetes"
+DESPLIEGUE = "despliegue"
 DISENO_SEC = "diseno-secuencia"
 DISENO_CLASES = "diseno-clases"
 
@@ -122,6 +123,8 @@ def _estructura(texto):
 
 
 def detectar(texto):
+    if re.search(r"^\s*node\s+", texto, re.M | re.I):
+        return DESPLIEGUE
     if (re.search(r"^\s*package\s", texto, re.M | re.I) and re.search(r"^\s*note\s+\w+\s+of\s", texto, re.M | re.I)
             and not re.search(r"^\s*(abstract\s+)?class\s", texto, re.M | re.I)):
         return PAQUETES
@@ -603,6 +606,10 @@ DEPENDENCIA = re.compile(r'^(\w+)\s*\.\.>\s*(\w+)(?:\s*:\s*(.*))?$')
 GENERALIZACION = re.compile(r'^(\w+)\s*(--\|>|<\|--)\s*(\w+)$')
 FLECHA_SOLIDA = re.compile(r'^(\w+)\s*(-->|<--|--|\.\.)\s*(\w+)(?:\s*:.*)?$')
 ESTEREOTIPO_DEPENDENCIA = re.compile(r"^(?:<<|«)\s*(import|access)\s*(?:>>|»)$", re.I)
+NODO_DD = re.compile(r'^node\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*(?:<<\s*([^>]+?)\s*>>)?\s*(\{)?\s*$', re.I)
+CONTENIDO_DD = re.compile(r'^(?:artifact|component)\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*(?:<<\s*([^>]+?)\s*>>)?\s*$', re.I)
+CLASE_COMPONENTE_DD = re.compile(r'^class\s+(?:"([^"]+)"(?:\s+as\s+(\w+))?|(\w+))\s*<<\s*component\s*>>\s*$', re.I)
+CONECTOR_DD = re.compile(r"^(\w+)\s*--\s*(\w+)(?:\s*:\s*(.*))?$")
 
 
 def _ciclo_paquetes(aristas):
@@ -938,12 +945,60 @@ def cobertura_entidades_diseno(ds, dc):
             for nombre, linea in entidades_diseno(ds) if nombre not in declaradas]
 
 
+def _despliegue(texto):
+    """Reglas D de la práctica 11 sobre un diagrama de despliegue."""
+    problemas = []
+    nodos_declarados = {}
+    nodos_abiertos = []
+    for numero, cruda in enumerate(texto.splitlines(), 1):
+        linea = cruda.strip()
+        if not linea or linea.startswith("'") or linea.startswith("@"):
+            continue
+        m = NODO_DD.match(linea)
+        if m:
+            ident = m.group(2) or m.group(3) or _limpiar(m.group(1))
+            estereotipo = (m.group(4) or "").strip().lower()
+            if estereotipo not in ("processor", "device"):
+                problemas.append(Problema(numero, "D2", f"El nodo «{ident}» no dice si es procesador o dispositivo",
+                                          ERROR))
+            nodos_declarados[ident] = numero
+            if m.group(5):
+                nodos_abiertos.append(ident)
+            continue
+        if linea == "}":
+            if nodos_abiertos:
+                nodos_abiertos.pop()
+            continue
+        m = CONTENIDO_DD.match(linea) or CLASE_COMPONENTE_DD.match(linea)
+        if m:
+            if not nodos_abiertos:
+                nombre = m.group(2) or m.group(3) or _limpiar(m.group(1))
+                problemas.append(Problema(numero, "D6", f"El elemento «{nombre}» no está dentro de un nodo", ERROR))
+            continue
+        m = CONECTOR_DD.match(linea)
+        if m:
+            de, a, protocolo = m.group(1), m.group(2), (m.group(3) or "").strip()
+            for ident in (de, a):
+                if ident not in nodos_declarados:
+                    problemas.append(Problema(numero, "D1", f"«{ident}» no es un nodo declarado", ERROR))
+            if not protocolo:
+                problemas.append(Problema(numero, "D5", f"El conector entre «{de}» y «{a}» no lleva protocolo", ERROR))
+            continue
+        if not COMUNES.match(linea):
+            problemas.append(Problema(numero, "SINTAXIS", f"Línea no reconocida: {linea[:60]}", AVISO))
+    if not nodos_declarados:
+        problemas.append(Problema(1, "D1", "El diagrama no tiene nodos", ERROR))
+    return problemas
+
+
 def analizar(texto, tipo=None):
     """Devuelve los problemas del texto, ordenados por línea."""
     problemas, lineas = _estructura(texto)
     tipo = tipo or detectar(texto)
     if tipo == PAQUETES:
         return sorted(problemas + _paquetes(texto), key=lambda p: p.linea)
+    if tipo == DESPLIEGUE:
+        return sorted(problemas + _despliegue(texto), key=lambda p: p.linea)
     revisar = {SECUENCIA: _secuencia, CLASES: _clases, ESTADOS: _estados,
                DISENO_SEC: lambda ls: _secuencia(ls, _revisar_mensaje_texto_diseno), DISENO_CLASES: _clases_diseno}[tipo]
     return sorted(problemas + revisar(lineas), key=lambda p: p.linea)

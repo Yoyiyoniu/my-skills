@@ -13,7 +13,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("archivos", nargs="+", help="archivos .puml")
     p.add_argument("--tipo", choices=[validar_puml.SECUENCIA, validar_puml.CLASES, validar_puml.ESTADOS,
-                                             validar_puml.PAQUETES, validar_puml.DISENO_SEC, validar_puml.DISENO_CLASES],
+                                             validar_puml.PAQUETES, validar_puml.DESPLIEGUE,
+                                             validar_puml.DISENO_SEC, validar_puml.DISENO_CLASES],
                    help="tipo de diagrama; por defecto se detecta")
     a = p.parse_args(argv)
     total = 0
