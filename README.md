@@ -30,6 +30,7 @@ Skills de la materia **Requerimientos y Diseño de Software (RUP)** usadas en el
 | Elemento | Para qué sirve |
 |---|---|
 | `_rup-comun/` | No se invoca directamente: biblioteca compartida de carga de JSON, validación de esquemas, lint de redacción, render PlantUML y cruces entre diagramas. |
+| `_rup-comun/auditar_trazabilidad.py` | Audita, solo leyendo, que UCS, modelo de casos de uso, Visión, DS/DC, DDS/DDC, dominio, DE, Glosario y Suplementarias coincidan entre sí. Reglas T0–T10 en su docstring; lo usa el subagente `agrotsa` de SGPM. |
 | `paper-search/` | Buscar papers en fuentes académicas y dejar una nota citada; útil para fundar reglas de redacción. |
 | `self-clone/` | Entrevistar al usuario y generar un perfil de estilo de código. |
 
