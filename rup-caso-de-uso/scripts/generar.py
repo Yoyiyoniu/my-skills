@@ -39,7 +39,7 @@ CONDICION = {"nombre": str, "descripcion": str}
 PASO = {"paso": str, "subpasos": Opcional([str])}
 SUBFLUJO = {
     "nombre": str, "desde_paso": int, "condicion": str, "pasos": [PASO],
-    "regresa_a_paso": Opcional(int), "finaliza": Opcional(bool),
+    "regresa_a_paso": Opcional(int), "finaliza": Opcional(bool), "en_subflujo": Opcional(str),
 }
 ESQUEMA = {
     "nombre": str,
@@ -48,6 +48,7 @@ ESQUEMA = {
     "descripcion": str,
     "inicio": str,
     "flujo_basico": [PASO],
+    "subflujos": Opcional([{"nombre": str, "pasos": [PASO]}]),
     "flujos_alternos": [{**SUBFLUJO, "subflujos": Opcional([SUBFLUJO])}],
     "requerimientos_especiales": [CONDICION],
     "precondiciones": [CONDICION],
@@ -84,12 +85,22 @@ REGLAS = [
 ]
 
 
-def pasos_basicos(c):
-    """Flujo básico con su cierre: el último paso siempre indica cómo termina."""
-    pasos = list(c["flujo_basico"])
+def cerrar(pasos):
+    """Pasos con su cierre: el último paso siempre indica cómo termina."""
+    pasos = list(pasos)
     if pasos and pasos[-1]["paso"].strip() != FIN:
         pasos.append({"paso": FIN})
     return pasos
+
+
+def pasos_basicos(c):
+    return cerrar(c["flujo_basico"])
+
+
+def subflujos_basicos(c):
+    """Produce (ruta, subflujo) para los subflujos del flujo básico (U25)."""
+    for i, s in enumerate(c.get("subflujos", [])):
+        yield f"contenido.subflujos[{i}]", s
 
 
 def todos_los_flujos(c):
@@ -113,13 +124,26 @@ def validar(datos):
     if not c["flujo_basico"]:
         errores.append("contenido.flujo_basico: debe tener al menos un paso")
     total = len(pasos_basicos(c))
+    subflujos = {s["nombre"]: len(cerrar(s["pasos"])) for _, s in subflujos_basicos(c)}
+    anunciados = {sp.strip() for p in c["flujo_basico"] for sp in p.get("subpasos", [])}
 
-    def paso_valido(ruta, nombre, paso):
+    def paso_valido(ruta, nombre, paso, donde="flujo básico", total=total):
         if not 1 <= paso <= total:
-            errores.append(f"{ruta}: «{nombre}» cita el paso {paso} y el flujo básico tiene {total} pasos")
+            errores.append(f"{ruta}: «{nombre}» cita el paso {paso} y el {donde} tiene {total} pasos")
 
+    for ruta, s in subflujos_basicos(c):
+        if not s["pasos"]:
+            errores.append(f"{ruta}.pasos: «{s['nombre']}» debe tener al menos un paso")
+        if s["nombre"] not in anunciados:
+            errores.append(f"{ruta}: el flujo básico no anuncia el subflujo «{s['nombre']}» en un subpaso")
     for ruta, f in todos_los_flujos(c):
-        paso_valido(f"{ruta}.desde_paso", f["nombre"], f["desde_paso"])
+        donde, limite = "flujo básico", total
+        if "en_subflujo" in f:
+            if f["en_subflujo"] not in subflujos:
+                errores.append(f"{ruta}.en_subflujo: «{f['en_subflujo']}» no está en contenido.subflujos")
+                continue
+            donde, limite = f"subflujo {f['en_subflujo']}", subflujos[f["en_subflujo"]]
+        paso_valido(f"{ruta}.desde_paso", f["nombre"], f["desde_paso"], donde, limite)
         if not f["pasos"]:
             errores.append(f"{ruta}.pasos: «{f['nombre']}» debe tener al menos un paso")
         regresa, finaliza = "regresa_a_paso" in f, f.get("finaliza") is True
@@ -128,7 +152,7 @@ def validar(datos):
         elif not regresa and not finaliza:
             errores.append(f"{ruta}: «{f['nombre']}» no indica cómo termina (regresa_a_paso o finaliza)")
         elif regresa:
-            paso_valido(f"{ruta}.regresa_a_paso", f["nombre"], f["regresa_a_paso"])
+            paso_valido(f"{ruta}.regresa_a_paso", f["nombre"], f["regresa_a_paso"], donde, limite)
     for i, p in enumerate(c["puntos_extension"]):
         paso_valido(f"contenido.puntos_extension[{i}].paso", p["nombre"], p["paso"])
     return errores
@@ -145,6 +169,8 @@ def campos(datos):
     c = datos["contenido"]
     lista = [Campo("contenido.descripcion", c["descripcion"]), Campo("contenido.inicio", c["inicio"])]
     lista += _campos_pasos("contenido.flujo_basico", c["flujo_basico"], "paso_basico")
+    for ruta, s in subflujos_basicos(c):
+        lista += _campos_pasos(f"{ruta}.pasos", s["pasos"], "paso_basico")
     for ruta, f in todos_los_flujos(c):
         lista.append(Campo(f"{ruta}.condicion", f["condicion"]))
         lista += _campos_pasos(f"{ruta}.pasos", f["pasos"], "paso_alterno")
@@ -158,12 +184,34 @@ def lint_extra(datos):
     c = datos["contenido"]
     actores = "|".join(re.escape(a) for a in sorted({*c["actores"], "Sistema"}, key=len, reverse=True))
     sujeto = re.compile(rf"^(?:(?:El|La|Los|Las)\s+)?(?:{actores})\b")
+    del_sistema = re.compile(r"^El Sistema\b")
+    relato_sistema = all(del_sistema.match(p["paso"].strip()) for p in c["flujo_basico"] if p["paso"].strip() != FIN)
     hallazgos = []
+    registra = None
     for campo in campos(datos):
         texto = campo.texto.strip()
-        if campo.clase in PASOS and texto != FIN and not sujeto.match(texto) and not entrada.PENDIENTE.match(texto):
+        if campo.clase not in PASOS or texto == FIN or entrada.PENDIENTE.match(texto):
+            continue
+        if not sujeto.match(texto):
             hallazgos.append(Hallazgo(campo.ruta, texto[:50], "U9",
                                       "El paso debe empezar por un actor registrado o «El Sistema».", BLOQUEA))
+        elif relato_sistema and not del_sistema.match(texto) and not campo.ruta.startswith("contenido.flujo_basico"):
+            hallazgos.append(Hallazgo(campo.ruta, texto[:50], "U30",
+                                      "El flujo básico lo narra el Sistema: escribe «El Sistema recibe <dato> del <Actor>».",
+                                      BLOQUEA))
+        if registra is None and re.match(r"^El Sistema registra\b", texto):
+            registra = campo
+    solo_actores = "|".join(re.escape(a) for a in sorted(c["actores"], key=len, reverse=True))
+    pide_actor = re.compile(rf"^(?:el|la|los|las)\s+(?:{solo_actores})\s+(?:solicita|selecciona|elige)\b", re.I)
+    for ruta, f in todos_los_flujos(c):
+        if pide_actor.match(f["condicion"].strip()):
+            hallazgos.append(Hallazgo(f"{ruta}.condicion", f["condicion"][:50], "U31",
+                                      "Un flujo alterno retrata un fallo: si la operación termina bien, es un subflujo.",
+                                      AVISA))
+    if registra and not any("duplicad" in f["nombre"].lower() for _, f in todos_los_flujos(c)):
+        hallazgos.append(Hallazgo(registra.ruta, registra.texto[:50], "U32",
+                                  "Alta sin flujo alterno «<Entidad> duplicado»: valida la unicidad antes de registrar.",
+                                  AVISA))
     if len(pasos_basicos(c)) > 9:
         hallazgos.append(Hallazgo("contenido.flujo_basico", f"{len(pasos_basicos(c))} pasos", "U10",
                                   "Más de nueve pasos: divide el flujo en subflujos.", AVISA))
@@ -190,9 +238,14 @@ def _escribir_pasos(cuerpo, listas, pasos):
 
 def _escribir_flujo(cuerpo, listas, f, nivel):
     cuerpo.titulo(nivel, f["nombre"])
-    cuerpo.texto(f"Este flujo comienza en el paso {f['desde_paso']} del flujo básico cuando {f['condicion'].rstrip('.')}.")
+    donde = f"subflujo {f['en_subflujo']}" if "en_subflujo" in f else "flujo básico"
+    cuerpo.texto(f"Este flujo comienza en el paso {f['desde_paso']} del {donde} cuando {f['condicion'].rstrip('.')}.")
     _escribir_pasos(cuerpo, listas, f["pasos"])
-    cuerpo.texto(f"El flujo regresa al paso {f['regresa_a_paso']}." if "regresa_a_paso" in f else FIN)
+    if "regresa_a_paso" not in f:
+        cuerpo.texto(FIN)
+        return
+    destino = f" del {donde}" if "en_subflujo" in f else ""
+    cuerpo.texto(f"El flujo regresa al paso {f['regresa_a_paso']}{destino}.")
 
 
 def _seccion(cuerpo, titulo, items, vacio):
@@ -266,6 +319,9 @@ def construir(datos):
     cuerpo.titulo(2, "Flujo básico")
     cuerpo.texto(f"Este caso de uso comienza cuando {c['inicio'].rstrip('.')}.")
     _escribir_pasos(cuerpo, listas, pasos_basicos(c))
+    for _, s in subflujos_basicos(c):
+        cuerpo.titulo(3, s["nombre"])
+        _escribir_pasos(cuerpo, listas, cerrar(s["pasos"]))
     cuerpo.titulo(2, "Flujos alternos")
     if not c["flujos_alternos"]:
         cuerpo.texto("No se identificaron flujos alternos para este caso de uso.")

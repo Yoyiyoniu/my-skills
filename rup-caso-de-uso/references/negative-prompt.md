@@ -43,6 +43,9 @@ NO escribas "El Sistema verifica si...": escribe "El Sistema valida...".
 NO uses precondiciones ni postcondiciones para encadenar casos de uso.
 NO uses IF-THEN-ELSE ni bucles con forma de código.
 NO describas lo que ocurre en otros casos de uso.
+NO pongas en flujos alternos una operación que termina bien (Editar, Renovar, Dar de baja): es un subflujo.
+NO cambies de relato entre el flujo básico y sus subflujos o alternos.
+NO registres una entidad sin validar antes que no esté duplicada.
 ```
 
 | Forma incorrecta (en `docs/`) | Forma correcta | Regla | Control |
@@ -59,3 +62,6 @@ NO describas lo que ocurre en otros casos de uso.
 | Más de 9 pasos | Dividir en subflujos | U10 | Avisa |
 | Pronombres, negación en flujo básico | Nombre completo o flujo alterno | F7, U16 | Avisa |
 | Dos acciones en un paso | Dos pasos | U3 | Manual |
+| Alterno «Editar contrato» con la condición «el Encargada de contratos solicita editar…» | Subflujo «Editar contrato» anunciado por el flujo básico | U31, U25 | Avisa |
+| Subflujo con «La Encargada de contratos confirma la baja.» cuando el básico lo narra el Sistema | El Sistema recibe la confirmación de la baja de la Encargada de contratos. | U30 | Bloquea |
+| «El Sistema registra el inmueble.» sin alterno de duplicado | Validar unicidad y alterno «Inmueble duplicado» | U32 | Avisa |

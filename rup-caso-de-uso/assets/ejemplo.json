@@ -81,6 +81,20 @@
           }
         ],
         "finaliza": true
+      },
+      {
+        "nombre": "Cita duplicada",
+        "desde_paso": 4,
+        "condicion": "ya existe una solicitud de cita del Cliente potencial para el mismo inmueble, día y hora",
+        "pasos": [
+          {
+            "paso": "El Sistema rechaza el registro de la solicitud."
+          },
+          {
+            "paso": "El Sistema informa al Cliente potencial que la cita ya está solicitada."
+          }
+        ],
+        "regresa_a_paso": 2
       }
     ],
     "requerimientos_especiales": [],

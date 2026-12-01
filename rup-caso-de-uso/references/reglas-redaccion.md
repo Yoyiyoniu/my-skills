@@ -35,6 +35,9 @@ Cómo se escribe cada sentencia. Los ID de fuente (F1, F2...) y su nivel de evid
 | U14 | La condición describe algo que el Sistema puede detectar. | F6 |
 | U15 | Las alternativas salen del flujo básico: separadas, viables y con numeración coherente. | F7, F8 |
 | U16 | La negación se reserva para flujos alternos y de excepción. | F9 |
+| U30 | **Mismo relato:** subflujos y flujos alternos usan el tipo de relato del flujo básico. Si el básico lo narra el Sistema, la acción del actor se escribe `El Sistema recibe <dato o confirmación> del <Actor>.` Subflujo «Dar de baja contrato»: «El Sistema recibe la confirmación de la baja de la Encargada de contratos.», no «La Encargada de contratos confirma la baja.» | Decisión del usuario |
+| U31 | **Alterno = fallo:** un flujo alterno retrata que la aplicación no completa lo esperado: dato inválido, registro no encontrado, duplicado, rechazo por una regla, sin resultados o cancelación. Una operación o variante que el actor elige y que termina bien (Editar, Renovar, Dar de baja, Consultar…) es un **subflujo** del flujo básico (U25), no un flujo alterno. | Decisión del usuario, F19 |
+| U32 | **Sin duplicados:** antes de registrar una entidad nueva, `El Sistema valida que <dato de unicidad> es único.` (forma afirmativa: la negación va en el alterno, U16); el UCS tiene el flujo alterno «<Entidad> duplicado», que rechaza el registro y regresa a la captura o finaliza. El criterio de unicidad lo da el usuario; si falta, `[PENDIENTE: criterio de unicidad de <entidad>]`. Ejemplo: «Inmueble duplicado». | Decisión del usuario |
 
 ### Condiciones y extensión
 
@@ -52,7 +55,7 @@ Los ejemplos de estas reglas están en `../../_rup-comun/material-unidad-1-5.md`
 
 | ID | Se escribe así | Ejemplo de forma (parafraseado del material) | Fuente |
 |---|---|---|---|
-| U25 | Si el caso de uso agrupa operaciones CRUD, el flujo básico anuncia la selección y ejecuta un subflujo por operación. La lista de datos sale de la fuente del usuario; si no está, `[PENDIENTE: datos de <entidad>]`. | Si se seleccionó "Agregar docente", el subflujo 2.2.1.1 es ejecutado. | F19 |
+| U25 | Si el caso de uso agrupa operaciones CRUD, el flujo básico anuncia la selección y ejecuta un subflujo por operación (`contenido.subflujos`). La lista de datos sale de la fuente del usuario; si no está, `[PENDIENTE: datos de <entidad>]`. | Si se seleccionó "Agregar docente", el subflujo 2.2.1.1 es ejecutado. | F19 |
 | U26 | Un flujo alterno de error ofrece reintentar o cancelar y dice cuál desenlace aplica. La cancelación reinicia el flujo o termina el caso de uso; nunca queda abierta. | El sistema desplegará un mensaje de error; el actor podrá ingresar otro número o cancelar la operación terminando el caso de uso. | F19 |
 | U27 | La postcondición cubre el estado con el cambio aplicado y el estado sin cambios cuando el caso de uso no fue satisfactorio. | Si fue satisfactorio, la información queda agregada, modificada o borrada; de otra manera, el sistema continúa sin cambios. | F19 |
 | U28 | Requerimientos especiales, precondiciones, postcondiciones y extensiones son secciones distintas y no se fusionan. Si no hay contenido, la sección se conserva con la frase fija del generador; el ejemplo del material escribe "Ninguno" / "Ninguna". | 1.3 Requerimientos especiales. Ninguno. · 1.6 Extensiones. Ninguna. | F19 |
