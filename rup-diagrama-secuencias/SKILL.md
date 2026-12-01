@@ -1,11 +1,11 @@
 ---
 name: rup-diagrama-secuencias
-description: Crea la realización de un caso de uso en PlantUML (.puml): un diagrama de secuencia con todos sus flujos en fragmentos alt, con pantalla, control y base de datos como la referencia de la profesora, y su diagrama de clases, validados con scripts de Python sin instalar nada. Usar cuando el usuario pida un diagrama de secuencias, la realización de un caso de uso, o revisar uno en .puml.
+description: Crea la realización de un caso de uso en PlantUML (.puml): un diagrama de secuencia por subflujo del UCS, uno completo que los une con separadores, y su diagrama de clases, con pantalla, control y una sola base de datos como la referencia de la profesora, validados con scripts de Python sin instalar nada. Usar cuando el usuario pida un diagrama de secuencias, la realización de un caso de uso, o revisar uno en .puml.
 ---
 
 # Realización de casos de uso
 
-Produce un `.puml` de secuencia por caso de uso, con todos sus flujos en fragmentos `alt`, y un `.puml` de clases. Sigue la forma del código de referencia de la profesora (`DS01_Administrar_Inmuebles`). No genera imágenes.
+Produce por caso de uso un `.puml` de secuencia con todo el caso, uno por cada subflujo del UCS y un `.puml` de clases. Sigue la forma del código de referencia de la profesora (`DS01_Administrar_Inmuebles`). El generador no dibuja imágenes; ver «Imágenes».
 
 ## Antes de escribir
 
@@ -24,8 +24,9 @@ Lee estos archivos, en este orden:
 - **El modelo es `assets/referencia.puml`.** Es el código de referencia de la profesora: todo diagrama de secuencia sigue esa forma.
 - **Cada pregunta y respuesta se guarda** en `preguntas-respuestas.md`, con la sección `## DS <Caso de uso>`. Sus respuestas prevalecen y no se vuelven a preguntar.
 - **Ningún flujo queda fuera.** Cada flujo alterno del UCS es una rama; si falta uno, la versión final no se genera.
-- **Ninguna base de datos se supone.** Cada base sale de una respuesta del usuario, con nombre propio. `BaseDeDatos`, `BD` y otros nombres genéricos no generan.
-- **El usuario no instala nada.** Todo funciona con `python3`. No pidas Java, Graphviz, PlantUML ni imágenes.
+- **Una sola base de datos para todo el sistema.** Su nombre sale de una respuesta del usuario, una vez, y se registra en `## Bases de datos`. Se dibuja al final de cada diagrama. `BaseDeDatos`, `BD` y otros nombres genéricos no generan.
+- **Los subflujos no son alternos.** Las operaciones que terminan bien (Registrar, Consultar, Modificar…) son subflujos del UCS, cada uno en su diagrama. Solo los fallos son ramas `alt`.
+- **El usuario no instala nada para generar el `.puml`.** Todo funciona con `python3`. Las imágenes sí necesitan PlantUML; ver «Imágenes».
 
 ## Leer los documentos existentes
 
@@ -40,8 +41,8 @@ uv run .claude/skills/_rup-comun/leer_docx.py "docs/<documento>.docx"
 Cada vez que el usuario responda, guarda la pregunta y su respuesta textual en el registro antes de seguir.
 
 1. **Lee el caso de uso.** Usa su JSON en `docs/rup/fuentes/` si existe. Identifica la pantalla (`Pantalla <Nombre>`), el control (`Control <Nombre>`), las bases de datos y todos los flujos, básico y alternos. Decide en qué paso empieza cada flujo alterno y qué fragmento usa (`alt`, `opt` o `loop`). Presenta la lista al usuario antes de escribir.
-2. **Pregunta dónde se guarda cada clase.** Cada clase del dominio que el caso de uso guarda o consulta lleva su base de datos. Lista esas clases y pregunta el nombre de la base de cada una, aunque parezca obvio. Si el registro ya tiene la respuesta, úsala y no vuelvas a preguntar. Propón la forma Pascal de la respuesta, como `BDInmuebles`, y guarda la respuesta textual en `## DS <Caso de uso>` o, si la base se usa en varios casos de uso, en `## Bases de datos`. No supongas un nombre ni reutilices el de otra entidad sin respuesta.
-3. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. Un solo subflujo con el flujo básico y las ramas de los alternos, cada una con su `flujo`. El primer mensaje lo envía el actor. Con el actor, prosa como `Ingresar a sección de inmuebles` o `"Propiedad registrada correctamente"`; de la pantalla al control, firmas como `obtenerInmuebles()`; a la base, prosa como `consultar inmuebles`; las respuestas, prosa como `lista de inmuebles` u `OK`.
+2. **Pregunta cómo se llama la base de datos del sistema.** Es una sola para todas las clases. Si el registro ya tiene la respuesta en `## Bases de datos`, úsala y no vuelvas a preguntar. Si no, propón la forma Pascal `BD<Sistema>`, como `BDSGI`, y guarda la respuesta textual en `## Bases de datos`. No supongas un nombre.
+3. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. Un subflujo por cada subflujo del UCS, más el flujo básico, que llama a cada uno con un `ref`. Cada flujo alterno es una rama de un `alt` dentro de su subflujo, con su `flujo`. El primer mensaje lo envía el actor. Con el actor, prosa como `Ingresar a sección de inmuebles` o `"Propiedad registrada correctamente"`; de la pantalla al control, firmas como `obtenerInmuebles()`; a la base, prosa como `consultar inmuebles`; las respuestas, prosa como `lista de inmuebles` u `OK`.
 4. **Revisión manual.** Revisa cada subflujo con las tres preguntas de `references/reglas-escritura.md` y anota los cambios en el registro.
 5. **Revisa** desde la raíz del repositorio:
    ```bash
@@ -52,7 +53,7 @@ Cada vez que el usuario responda, guarda la pregunta y su respuesta textual en e
    ```bash
    python3 .claude/skills/rup-diagrama-secuencias/scripts/generar.py entrada.json
    ```
-   Queda en `docs/diagramas-secuencia/DS <Caso de uso>.puml` y `docs/diagrama-clases/DC <Caso de uso>.puml`. El `DC` incluye como operaciones las llamadas que recibe cada clase.
+   Queda en `docs/diagramas-secuencia/`: `DS <Caso de uso>.puml`, con el caso completo (el flujo básico y cada subflujo tras un separador `== Subflujo ==`, sin los `ref`), y `DS <Caso de uso> - <Subflujo>.puml` por cada subflujo. Y en `docs/diagrama-clases/`: `DC <Caso de uso>.puml`, con como operaciones las llamadas que recibe cada clase.
 8. **Informa** de los avisos que queden y de lo que no se pudo comprobar.
 
 Si aún hay pendientes, genera un borrador y dilo con claridad:
@@ -60,6 +61,16 @@ Si aún hay pendientes, genera un borrador y dilo con claridad:
 ```bash
 python3 .claude/skills/rup-diagrama-secuencias/scripts/generar.py entrada.json --borrador
 ```
+
+## Imágenes
+
+Cada `.puml` tiene su imagen con el mismo nombre; solo cambia la extensión: `DS Consultar recibos.puml` → `DS Consultar recibos.png`. Con PlantUML instalado:
+
+```bash
+plantuml -tpng -pipe < "docs/diagramas-secuencia/DS Consultar recibos.puml" > "docs/diagramas-secuencia/DS Consultar recibos.png"
+```
+
+No uses `plantuml -tpng archivo.puml`: `DS` y `DDS` llevan un identificador en `@startuml` (`DS05_...`), y PlantUML nombra la imagen con él.
 
 ## Revisar un `.puml` existente
 

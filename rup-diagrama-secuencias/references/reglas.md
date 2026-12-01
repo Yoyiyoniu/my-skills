@@ -14,8 +14,8 @@ Los diagramas deben basarse en los flujos documentados en la especificación del
 
 | ID | Regla | Fuente |
 |---|---|---|
-| S1 | Un diagrama por caso de uso con todos sus flujos en fragmentos `alt`, `opt` o `loop`. La práctica pide uno por subflujo; manda la referencia. | R1; P7 p. 5 |
-| S2 | El actor que inicia va primero, a la izquierda; los subordinados a la derecha. | P7 p. 2, literal |
+| S1 | El diagrama del caso tiene todo: el flujo básico y cada subflujo del UCS tras un separador `== Subflujo ==`. Cada subflujo tiene además su propio diagrama. Sin subflujos, un solo diagrama con los flujos en fragmentos `alt`, `opt` o `loop`. | R1; P7 p. 5; decisión del usuario |
+| S2 | El actor que inicia va primero, a la izquierda; los subordinados a la derecha, y la base de datos al final. | P7 p. 2, literal; decisión del usuario |
 | S3 | Entidad: objetos que guardan información. | P7 p. 3, literal |
 | S4 | Límite: la interfaz con el mundo externo. Sabe qué mostrar, no de dónde sale el dato. | P7 pp. 3 y 7, literal |
 | S5 | Control: la lógica del caso de uso. | P7 p. 4, literal |
@@ -28,11 +28,11 @@ Los diagramas deben basarse en los flujos documentados en la especificación del
 | S12 | Un objeto puede enviarse un mensaje a sí mismo. | P7 p. 4, literal |
 | S13 | La creación usa `<<create>>` y la destrucción `<<destroy>>`. | P7 p. 2, literal |
 | S14 | Un solo diagrama de clases si las clases son las mismas en todos los flujos. | P7 p. 6, literal |
-| S15 | La base de datos se dibuja con `database` (cilindro), alias `BD`. | R1 |
+| S15 | La base de datos se dibuja con `database` (cilindro), alias `BD`. Es una sola para todo el sistema. | R1; decisión del usuario |
 
 ## Fragmentos
 
-Un diagrama por caso de uso, como la referencia R1. El flujo básico va primero; cada flujo alterno es una rama de un fragmento en el paso donde empieza.
+El flujo básico va primero y llama con `ref` a cada subflujo del UCS en el JSON. El diagrama del caso cambia cada `ref` por el subflujo entero, tras un separador `== Subflujo ==`; cada subflujo tiene además su propio diagrama. Dentro de cada subflujo, cada flujo alterno es una rama de un fragmento en el paso donde empieza.
 
 | Fragmento | Uso |
 |---|---|
@@ -40,21 +40,19 @@ Un diagrama por caso de uso, como la referencia R1. El flujo básico va primero;
 | `opt` | Un paso que puede no ocurrir. Una sola rama. |
 | `loop` | Un paso que se repite hasta un resultado, como reintentar un pago. Una sola rama. |
 
-Cada rama lleva su condición, que se escribe como el nombre del flujo. Si representa un flujo alterno del UCS, se pone ese nombre exacto en `flujo`. La versión final se bloquea si un flujo alterno no aparece en ninguna rama (`P7-COBERTURA`).
+Cada rama lleva su condición, que se escribe como el nombre del flujo. Si representa un flujo alterno del UCS, se pone ese nombre exacto en `flujo`. La versión final se bloquea si un flujo alterno no aparece en ninguna rama ni subflujo (`P7-COBERTURA`).
 
 ## Bases de datos
 
-Cada cosa tiene su propia base, con nombre propio, y se dibuja con el cilindro: `database "BD Inmuebles" as BD`.
+El sistema usa una sola base de datos. Su nombre se pregunta una vez y se registra en `## Bases de datos` del registro.
 
 | Regla | Control |
 |---|---|
-| Antes de escribir, se pregunta en qué base se guarda cada clase que el caso de uso guarda o consulta. | Manual |
-| La base se declara con `"tipo": "basedatos"` y `"guarda": [clases del dominio]`. | Error |
-| El nombre es específico y en forma Pascal en el JSON: `BDInmuebles`. Se muestra como `BD Inmuebles`. `BaseDeDatos`, `BD`, `DB` o `Database` no valen. | Error |
-| Solo el control, o una entidad que la base guarda, le envía mensajes. La pantalla nunca. | Error |
-| Una clase se guarda en una sola base. | Error |
-| El nombre aparece en `## DS <Caso de uso>` o en `## Bases de datos` del registro. | Bloquea |
-| Las clases de `guarda` existen en el modelo de dominio; la base no. | Cruce |
+| Hay como máximo una base, declarada con `"tipo": "basedatos"`, sin campo `guarda`. | Error (P7-BD-UNICA) |
+| El nombre es específico y en forma Pascal en el JSON: `BDSGI`. Se muestra como `BD SGI`. `BaseDeDatos`, `BD`, `DB` o `Database` no valen. | Error |
+| La base va al final de los participantes, a la derecha del todo. | Error (P7-BD-ULTIMA) |
+| Solo el control, o una entidad, le envía mensajes. La pantalla nunca. | Error |
+| El nombre aparece en `## Bases de datos` o en `## DS <Caso de uso>` del registro. | Bloquea |
 
 Ejemplo: `CTRL -> BD : insertar inmueble` y `BD --> CTRL : OK`.
 
@@ -78,8 +76,9 @@ Ejemplo: `CTRL -> BD : insertar inmueble` y `BD --> CTRL : OK`.
 - `proyecto.siglas`: opcional. El título es `<siglas> - <Caso de uso>`.
 - `contenido.caso_de_uso`: nombre del caso de uso.
 - `contenido.numero`: opcional. `@startuml DS<NN>_<Caso_de_uso>`.
-- `contenido.participantes`: `{ "nombre", "tipo", "objeto" }`, en orden de izquierda a derecha. `tipo` es `actor`, `boundary`, `control`, `entity`, `basedatos` o `externo`. Una `basedatos` lleva `guarda` con las clases del dominio que guarda. `objeto` es opcional y produce `objeto : Clase`.
-- `contenido.subflujos`: `{ "nombre", "flujo", "mensajes" }`. Lo normal es uno solo, con `flujo: principal`, y genera `DS <Caso de uso>.puml`. Con varios se genera un archivo por subflujo.
+- `contenido.participantes`: `{ "nombre", "tipo", "objeto" }`, en orden de izquierda a derecha, con la base de datos al final. `tipo` es `actor`, `boundary`, `control`, `entity`, `basedatos` o `externo`. Solo hay una `basedatos`, sin `guarda`. `objeto` es opcional y produce `objeto : Clase`.
+- `contenido.subflujos`: `{ "nombre", "flujo", "mensajes" }`. El flujo básico lleva `flujo: principal` y un `ref` a cada subflujo; cada subflujo del UCS va en su propio elemento. Con un solo subflujo genera `DS <Caso de uso>.puml`. Con varios genera `DS <Caso de uso>.puml` (todo el caso, con separadores) y `DS <Caso de uso> - <Subflujo>.puml` por subflujo.
+- Referencia a subflujo, dentro de `mensajes`: `{ "ref": "<nombre del subflujo>", "sobre": [los participantes que cubre] }`. Ordena los subflujos en el diagrama del caso. El subflujo debe existir en `contenido.subflujos`.
 - Fragmento, dentro de `mensajes`: `{ "fragmento": "alt"|"opt"|"loop", "ramas": [{ "condicion", "flujo", "mensajes" }] }`. Se anidan.
 - Mensaje: `{ "de", "a", "texto", "tipo" }`. `tipo` es `llamada`, `respuesta`, `crear` o `destruir`, y por defecto `llamada`. `texto` sigue `reglas-escritura.md`: prosa con un actor, firma de la pantalla al control, prosa a la base y en las respuestas. En `crear` y `destruir` es solo la firma.
 - `contenido.relaciones`: `{ "de", "a", "mult_de", "mult_a", "nombre" }`, para el diagrama de clases.
