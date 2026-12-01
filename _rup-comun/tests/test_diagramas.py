@@ -276,10 +276,63 @@ def test_tipo_de_relacion_invalido(dom, d_dom, tmp_path, capsys):
 
 def test_un_ds_por_subflujo_y_un_dc(sec, d_sec):
     s = copy.deepcopy(d_sec["contenido"]["subflujos"][0])
-    s["nombre"] = "Otro"
+    s["nombre"], s["flujo"] = "Otro", "Otro"
     d_sec["contenido"]["subflujos"].append(s)
     nombres = [a.nombre for a in sec.construir(d_sec)]
-    assert nombres == ["DS Prestar libros - Prestar libros", "DS Prestar libros - Otro", "DC Prestar libros"]
+    assert nombres == ["DS Prestar libros", "DS Prestar libros - Otro", "DC Prestar libros"]
+
+
+def con_ref(d_sec, nombre="Otro"):
+    """El flujo básico llama con ref al subflujo «Otro», que va en su propio diagrama."""
+    c = d_sec["contenido"]
+    s = copy.deepcopy(c["subflujos"][0])
+    s["nombre"], s["flujo"] = "Otro", "Otro"
+    c["subflujos"][0]["mensajes"].append({"ref": nombre, "sobre": ["Pantalla Préstamos", "Control Préstamos"]})
+    c["subflujos"].append(s)
+    return d_sec
+
+
+def test_el_ds_del_caso_une_los_subflujos_con_separador(sec, d_sec):
+    archivos = sec.construir(con_ref(d_sec))
+    assert [a.nombre for a in archivos] == ["DS Prestar libros", "DS Prestar libros - Otro", "DC Prestar libros"]
+    caso = archivos[0].texto.splitlines()
+    assert caso[0] == "@startuml DS01_Prestar_libros"
+    assert "== Otro ==" in caso and not any(l.strip().startswith("ref ") for l in caso)
+    # el flujo básico y el subflujo, uno tras otro
+    assert sum(l.strip() == "Bibliotecario -> UI : Ingresar a préstamos" for l in caso) == 2
+    assert archivos[1].texto.splitlines()[0] == "@startuml DS01_Prestar_libros_Otro"
+    for a in archivos:
+        assert v.analizar(a.texto, a.tipo) == []
+
+
+def test_bloque_de_estilo_sin_avisos():
+    texto = ('@startuml\n<style>\nsequenceDiagram {\n  separator {\n    LineStyle 4-4\n  }\n}\n</style>\nactor A\n'
+             'boundary "Pantalla Pagos" as UI\nA -> UI : Pagar\n@enduml\n')
+    assert v.analizar(texto, v.SECUENCIA) == []
+
+
+def test_ref_a_un_subflujo_inexistente(sec, d_sec):
+    assert any("«Fantasma»" in e for e in sec.validar(con_ref(d_sec, "Fantasma")))
+
+
+def ucs_con_subflujos(tmp_path, d_sec):
+    ruta = tmp_path / "ucs.json"
+    ruta.write_text(json.dumps({"contenido": {"actores": ["Bibliotecario"], "subflujos": [{"nombre": "Otro"}],
+                                              "flujos_alternos": [{"nombre": "Usuario con adeudo"}]}}), encoding="utf-8")
+    d_sec["fuentes"] = {"caso_de_uso": str(ruta)}
+    return d_sec
+
+
+def test_subflujo_del_caso_de_uso(sec, d_sec, tmp_path):
+    d = ucs_con_subflujos(tmp_path, con_ref(d_sec))
+    for r in sec.ramas_de(d["contenido"]["subflujos"][0]["mensajes"]):
+        r["flujo"] = "Usuario con adeudo" if r["condicion"] == "Usuario con adeudo" else None
+    assert not [h for h in sec.cruces(d) if h.regla in ("P7-FLUJO", "P7-COBERTURA")]
+
+
+def test_subflujo_del_caso_de_uso_sin_diagrama(sec, d_sec, tmp_path):
+    hallazgos = sec.cruces(ucs_con_subflujos(tmp_path, d_sec))
+    assert "Otro" in [h.fragmento for h in hallazgos if h.regla == "P7-COBERTURA"]
 
 
 def test_un_solo_subflujo_genera_el_ds_del_caso(sec, d_sec):
@@ -303,15 +356,15 @@ def test_sin_siglas_ni_numero(sec, d_sec):
     assert lineas[:2] == ["@startuml", "title DS Prestar libros"]
 
 
-def test_alias_con_varias_bases(sec, d_sec):
-    c = d_sec["contenido"]
-    c["participantes"].insert(4, {"nombre": "BDUsuarios", "tipo": "basedatos", "guarda": ["Usuario"]})
-    c["subflujos"][0]["mensajes"].insert(2, {"de": "Control Préstamos", "a": "BDUsuarios", "texto": "consultar usuario"})
-    c["subflujos"][0]["mensajes"].insert(3, {"de": "BDUsuarios", "a": "Control Préstamos", "texto": "usuario", "tipo": "respuesta"})
-    texto = sec.construir(d_sec)[0].texto
-    assert 'database "BD Prestamos" as BDPrestamos' in texto and 'database "BD Usuarios" as BDUsuarios' in texto
-    assert "CTRL -> BDUsuarios : consultar usuario" in texto
-    assert not v.errores(v.analizar(texto, v.SECUENCIA))
+def test_dos_bases_es_error(sec, d_sec):
+    d_sec["contenido"]["participantes"].insert(4, {"nombre": "BDUsuarios", "tipo": "basedatos"})
+    assert any("una sola base" in e for e in sec.validar(d_sec))
+
+
+def test_base_al_final(sec, d_sec):
+    declaraciones = [l for l in sec.construir(d_sec)[0].texto.splitlines() if l.split(" ")[0] in
+                     ("actor", "boundary", "control", "entity", "database")]
+    assert declaraciones[-1] == 'database "BD Prestamos" as BD'
 
 
 def test_destruir(sec, d_sec):
@@ -386,6 +439,23 @@ def test_database_es_base_de_datos():
     texto = ('@startuml\nactor A\nboundary "Pantalla Pagos" as UI\ncontrol "Control Pagos" as CTRL\ndatabase "BD Pagos" as BD\n'
              'A -> UI : Pagar\nUI -> CTRL : pagar()\nCTRL -> BD : insertar pago\nBD --> CTRL : OK\nCTRL --> UI : pago exitoso\n'
              'UI --> A : "Pago registrado"\n@enduml\n')
+    assert v.analizar(texto, v.SECUENCIA) == []
+
+
+def test_dos_bases_en_el_puml():
+    texto = '@startuml\nactor A\ncontrol "Control Pagos" as CTRL\ndatabase "BD A" as BDA\ndatabase "BD B" as BDB\n@enduml\n'
+    assert ("P7-BD-UNICA", v.ERROR) in reglas(texto, v.SECUENCIA)
+
+
+def test_base_que_no_va_al_final():
+    texto = '@startuml\nactor A\ncontrol "Control Pagos" as CTRL\ndatabase "BD A" as BD\nactor S <<sistema>>\n@enduml\n'
+    assert ("P7-BD-ULTIMA", v.ERROR) in reglas(texto, v.SECUENCIA)
+
+
+def test_actor_secundario_despues_del_control():
+    texto = ('@startuml\nactor A\nboundary "Pantalla Pagos" as UI\ncontrol "Control Pagos" as CTRL\nactor Administrador\n'
+             'database "BD SGI" as BD\nA -> UI : Pagar\nUI -> CTRL : pagar()\nCTRL -> BD : insertar pago\nBD --> CTRL : OK\n'
+             'CTRL --> UI : pago exitoso\nUI --> A : "Pago registrado"\nUI -> Administrador : Notificar el pago\n@enduml\n')
     assert v.analizar(texto, v.SECUENCIA) == []
 
 
@@ -481,18 +551,11 @@ def test_cruce_con_actor_inexistente(sec):
     assert any(h.regla == "P7-ACTOR" for h in sec.cruces(d))
 
 
-def test_cruce_con_el_dominio(sec, d_sec, tmp_path):
-    ruta = tmp_path / "dominio.json"
-    ruta.write_text(json.dumps({"contenido": {"clases": [{"nombre": "Usuario"}]}}), encoding="utf-8")
-    d_sec["fuentes"] = {"dominio": str(ruta)}
-    assert [h.fragmento for h in sec.cruces(d_sec) if h.regla == "P7-ENTIDAD-DOMINIO"] == ["Prestamo"]
-
-
-def con_base(sec, d_sec, nombre="BDPrestamos", guarda=("Prestamo",)):
-    """Renombra la base de datos del ejemplo y cambia lo que guarda."""
+def con_base(sec, d_sec, nombre="BDPrestamos"):
+    """Renombra la base de datos del ejemplo."""
     c = d_sec["contenido"]
     base = next(p for p in c["participantes"] if p["tipo"] == "basedatos")
-    viejo, base["nombre"], base["guarda"] = base["nombre"], nombre, list(guarda)
+    viejo, base["nombre"] = base["nombre"], nombre
     for x in [m for s in c["subflujos"] for m in sec.mensajes_de(s["mensajes"])] + c["relaciones"]:
         x["de"], x["a"] = (nombre if x["de"] == viejo else x["de"]), (nombre if x["a"] == viejo else x["a"])
     return d_sec
@@ -519,13 +582,8 @@ def test_base_de_datos_con_nombre_generico(sec, d_sec, nombre):
     assert any("genérico" in e for e in sec.validar(con_base(sec, d_sec, nombre)))
 
 
-def test_base_de_datos_sin_guarda(sec, d_sec):
-    assert any("qué clases guarda" in e for e in sec.validar(con_base(sec, d_sec, guarda=())))
-
-
-def test_clase_en_dos_bases(sec, d_sec):
-    d_sec["contenido"]["participantes"].append({"nombre": "BDHistorial", "tipo": "basedatos", "guarda": ["Prestamo"]})
-    assert any("varias bases de datos" in e for e in sec.validar(d_sec))
+def test_siglas_en_el_nombre_de_la_base(sec, d_sec):
+    assert 'database "BD SGI" as BD' in sec.construir(con_base(sec, d_sec, "BDSGI"))[0].texto.splitlines()
 
 
 def test_pantalla_que_habla_con_la_base(sec, d_sec):
@@ -534,19 +592,20 @@ def test_pantalla_que_habla_con_la_base(sec, d_sec):
     assert any("«Pantalla Préstamos» no puede hablar" in e for e in sec.validar(d_sec))
 
 
-def test_entidad_que_no_guarda_la_base(sec, d_sec):
+def test_cualquier_entidad_habla_con_la_base(sec, d_sec):
     d_sec["contenido"]["participantes"].append({"nombre": "Usuario", "tipo": "entity"})
     d_sec["contenido"]["subflujos"][0]["mensajes"].append({"de": "Usuario", "a": "BDPrestamos", "texto": "guardar usuario"})
-    assert any("«Usuario» no puede hablar" in e for e in sec.validar(d_sec))
+    assert sec.validar(d_sec) == []
 
 
 def test_control_habla_con_la_base(sec, d_sec):
     assert sec.validar(d_sec) == []
 
 
-def test_guarda_fuera_de_una_base(sec, d_sec):
-    d_sec["contenido"]["participantes"][2]["guarda"] = ["Usuario"]
-    assert any("solo una base de datos" in e for e in sec.validar(d_sec))
+@pytest.mark.parametrize("indice", [2, 3])
+def test_guarda_ya_no_se_usa(sec, d_sec, indice):
+    d_sec["contenido"]["participantes"][indice]["guarda"] = ["Prestamo"]
+    assert any("«guarda» ya no se usa" in e for e in sec.validar(d_sec))
 
 
 @pytest.mark.parametrize("registro,codigo", [
@@ -663,3 +722,20 @@ def test_documentacion_de_la_skill(skill):
     assert texto.startswith(f"---\nname: {skill}\n")
     assert all(x in texto for x in ("negative-prompt.md", "reglas.md", "preguntas-respuestas.md", "validar_puml.py"))
     assert (SKILLS / skill / "references" / "negative-prompt.md").exists()
+
+
+def test_flujo_basico_solo_con_refs(sec, d_sec):
+    c = con_ref(d_sec)["contenido"]
+    c["subflujos"][0]["mensajes"] = [{"ref": "Otro", "sobre": ["Bibliotecario", "Pantalla Préstamos", "Control Préstamos"]}]
+    texto = sec.construir(d_sec)[0].texto
+    assert "== Otro ==" in texto.splitlines()
+    assert not v.errores(v.analizar(texto, v.SECUENCIA))
+
+
+def test_el_actor_que_inicia_va_primero(sec, d_sec):
+    c = d_sec["contenido"]
+    c["participantes"].insert(2, {"nombre": "Supervisor", "tipo": "actor"})
+    c["subflujos"] = [{"nombre": "Revisar", "flujo": "principal", "mensajes": [
+        {"de": "Supervisor", "a": "Pantalla Préstamos", "texto": "Revisar préstamos"}]}]
+    lineas = sec.construir(d_sec)[0].texto.splitlines()
+    assert lineas[4] == "actor Supervisor"

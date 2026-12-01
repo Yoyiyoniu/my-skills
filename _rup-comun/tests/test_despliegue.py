@@ -103,6 +103,12 @@ def test_tipo_de_nodo_no_permitido(dd, d_dd):
     assert "D2" in errores_json(dd, d_dd)
 
 
+def test_tipo_nodo_genera_estereotipo_node(dd, d_dd):
+    d_dd["contenido"]["nodos"][0]["tipo"] = "nodo"
+    diagramas.validar_entrada(dd.TIPO, d_dd)
+    assert 'node "Servidor de aplicaciones" as Servidordeaplicaciones <<node>> {' in texto(dd, d_dd)
+
+
 def test_conector_sin_protocolo_se_rechaza(dd, d_dd):
     d_dd["contenido"]["conectores"][0].pop("protocolo")
     assert "contenido.conectores[0].protocolo" in errores_json(dd, d_dd)
@@ -118,6 +124,11 @@ def test_extremo_de_conector_sin_nodo_se_rechaza(dd, d_dd):
 def test_nodo_sin_estereotipo_informa_D2():
     t = '@startuml\nnode "Servidor" as Servidor\n@enduml\n'
     assert ("D2", v.ERROR) in reglas(t)
+
+
+def test_nodo_con_estereotipo_node_no_informa_D2():
+    t = '@startuml\nnode "Servidor" as Servidor <<node>>\n@enduml\n'
+    assert "D2" not in {regla for regla, _ in reglas(t)}
 
 
 def test_artefacto_fuera_de_nodo_informa_D6():

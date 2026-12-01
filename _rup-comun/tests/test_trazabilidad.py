@@ -84,6 +84,19 @@ def test_proyecto_coherente_sin_hallazgos(raiz):
     assert at.main(["--raiz", str(raiz)]) == 0
 
 
+def test_dds_en_carpeta_del_caso_con_subflujos(raiz):
+    (raiz / f"{DISENO}/DDS/DDS {CASO}.puml").unlink()
+    _texto(raiz, f"{DISENO}/DDS/{CASO}/DDS {CASO}.puml", "@startuml\n@enduml\n")
+    _texto(raiz, f"{DISENO}/DDS/{CASO}/DDS {CASO} - Consultar pago.puml", "@startuml\n@enduml\n")
+    _texto(raiz, f"docs/diagramas-secuencia/DS {CASO} - Consultar pago.puml", "@startuml\n@enduml\n")
+    assert at.auditar(raiz)[1] == []
+
+
+def test_subflujo_de_un_caso_inexistente_es_huerfano(raiz):
+    _texto(raiz, "docs/diagramas-secuencia/DS Caso fantasma - Consultar.puml", "@startuml\n@enduml\n")
+    assert "T2" in _reglas(raiz)
+
+
 def test_json_roto_da_t0_y_sigue(raiz):
     _texto(raiz, f"docs/diagramas/fuentes/DS {CASO}.json", "{roto")
     _texto(raiz, f"{DISENO}/DDC/DDC {CASO}.puml", '@startuml\nclass "X" as Propiedad <<entity>>\n@enduml\n')

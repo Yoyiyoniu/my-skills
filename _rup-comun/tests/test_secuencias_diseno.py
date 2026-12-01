@@ -137,9 +137,15 @@ def test_dd5_metodo_sin_llamadas():
 def test_externo_no_exige_metodo():
     ds = DS.replace(
         'database "BD Préstamos" as BD\n',
-        'database "BD Préstamos" as BD\nactor "Sistema de Inscripción" as EXT <<sistema>>\n',
+        'actor "Sistema de Inscripción" as EXT\ndatabase "BD Préstamos" as BD\n',
     ).replace("CTRL -> BD : consultarPrestamos()", "CTRL -> EXT : consultarPrestamos()")
     assert not any(p.regla == "DD4" for p in v.coherencia_diseno(ds, DC))
+    assert v.errores(v.analizar(ds, v.DISENO_SEC)) == []
+
+
+def test_dds_con_estereotipo():
+    ds = DS.replace("database", 'entity "Prestamo" as Prestamo <<entity>>\ndatabase')
+    assert ("DD-ESTEREOTIPO", v.ERROR) in {(p.regla, p.nivel) for p in v.analizar(ds, v.DISENO_SEC)}
 
 
 # Generador
@@ -203,6 +209,13 @@ def test_sobrescribir_protege(dis, d_dis, tmp_path):
                                                                    "DDS Prestar libros.puml"]
 
 
+def test_dds_sin_estereotipos_y_base_al_final(dis, d_dis):
+    dds = dis.construir(d_dis)[0].texto.splitlines()
+    declaraciones = [l for l in dds if l.split(" ")[0] in ("actor", "boundary", "control", "entity", "database")]
+    assert not any("<<" in l for l in declaraciones)
+    assert declaraciones[-1].startswith("database ")
+
+
 def test_puml_generado_valida(dis, d_dis, tmp_path):
     assert correr_dis(dis, d_dis, tmp_path)[0] == 0
     for nombre in sorted((tmp_path / "out").iterdir()):
@@ -243,3 +256,41 @@ def test_prellenado_no_pisa(tmp_path):
     dis = cargar_generador("rup-diagrama-secuencias-diseno")
     assert dis.prellenar([str(destino), "--desde", str(SKILLS / "rup-diagrama-secuencias" / "assets" / "ejemplo.json")]) == 1
     assert destino.read_text(encoding="utf-8") == "{}"
+
+
+def con_ref_dis(d_dis):
+    c = d_dis["contenido"]
+    s = copy.deepcopy(c["subflujos"][0])
+    s["nombre"], s["flujo"] = "Otro", "Otro"
+    c["subflujos"][0]["mensajes"].append({"ref": "Otro", "sobre": ["Pantalla Préstamos", "Control Préstamos"]})
+    c["subflujos"].append(s)
+    return d_dis
+
+
+@pytest.mark.parametrize("matricula,prefijo", [(None, ""), ("123456", "123456-")])
+def test_un_archivo_por_subflujo_en_el_dds(dis, d_dis, tmp_path, matricula, prefijo):
+    if matricula:
+        d_dis["matricula"] = matricula
+    codigo, salida = correr_dis(dis, con_ref_dis(d_dis), tmp_path)
+    assert codigo == 0, salida
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [
+        f"{prefijo}DDC Prestar libros.puml", f"{prefijo}DDS Prestar libros - Otro.puml", f"{prefijo}DDS Prestar libros.puml"]
+
+
+def test_ref_a_un_subflujo_en_el_dds(dis, d_dis):
+    c = con_ref_dis(d_dis)["contenido"]
+    assert dis.validar({"proyecto": {"nombre": "x"}, "contenido": c}) == []
+    archivos = dis.construir(d_dis)
+    assert [a.nombre for a in archivos] == ["DDS Prestar libros", "DDS Prestar libros - Otro", "DDC Prestar libros"]
+    caso = archivos[0].texto.splitlines()
+    assert "== Otro ==" in caso and not any(l.strip().startswith("ref ") for l in caso)
+    assert v.analizar(archivos[0].texto, v.DISENO_SEC) == []
+    assert not any(v.errores(v.analizar(a.texto, a.tipo)) for a in archivos)
+
+
+def test_el_actor_que_inicia_va_primero_en_el_dds(dis, d_dis):
+    c = d_dis["contenido"]
+    c["participantes"].insert(2, {"nombre": "Supervisor", "tipo": "actor"})
+    c["subflujos"] = [{"nombre": "Revisar", "flujo": "principal", "mensajes": [
+        {"de": "Supervisor", "a": "Pantalla Préstamos", "texto": "Revisar préstamos"}]}]
+    assert dis.construir(d_dis)[0].texto.splitlines()[4] == "actor Supervisor"

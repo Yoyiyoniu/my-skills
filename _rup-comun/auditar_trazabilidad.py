@@ -42,6 +42,8 @@ FUENTES = "docs/diagramas/fuentes"
 DISENO = "docs/Diagramas de diseño de secuencias y clases"
 MODELO_CU = "docs/diagrama-casos-de-uso/Modelo de casos de uso SGI.puml"
 DOMINIO_PUML = "docs/diagrama-clases/Modelo clase dominio.puml"
+# Separa el caso de uso del subflujo en «<prefijo> <Caso> - <Subflujo>».
+SEPARADOR_SUBFLUJO = " - "
 # Columna de la matriz -> carpeta y prefijo del .puml entregado.
 CADENA = {
     "DS": ("docs/diagramas-secuencia", "DS"),
@@ -108,7 +110,11 @@ class _Auditoria:
         return sorted((self.raiz / carpeta).glob(f"{prefijo} *.json"))
 
     def pumls(self, carpeta, prefijo):
-        return {_n(p.stem[len(prefijo) + 1:]): p for p in (self.raiz / carpeta).glob(f"{prefijo} *.puml")}
+        """Caso de uso -> .puml, también en subcarpetas. «<prefijo> <Caso> - <Subflujo>» cuenta para su caso;
+        el diagrama del flujo básico va al final para que sea el que quede."""
+        archivos = sorted((self.raiz / carpeta).rglob(f"{prefijo} *.puml"),
+                          key=lambda p: SEPARADOR_SUBFLUJO not in p.stem)
+        return {_n(p.stem[len(prefijo) + 1:].split(SEPARADOR_SUBFLUJO)[0]): p for p in archivos}
 
     def texto(self, ruta):
         archivo = self.raiz / ruta

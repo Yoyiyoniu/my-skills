@@ -28,7 +28,7 @@ Cada documento tiene un registro de lo que se preguntó al usuario. Evita invent
 Sin preguntas: todos los datos salieron de los documentos del proyecto.
 ```
 
-El título de cada sección es el del documento: `UCS <Nombre>`, `Especificación Suplementaria` o `Glosario`. `## Generales` guarda lo que vale para varios documentos. `## Bases de datos` guarda en qué base se guarda cada entidad, cuando la base se usa en varios diagramas.
+El título de cada sección es el del documento: `UCS <Nombre>`, `Especificación Suplementaria` o `Glosario`. `## Generales` guarda lo que vale para varios documentos. `## Bases de datos` guarda el nombre de la base de datos del sistema, una sola, usada en todos los diagramas.
 
 ## Reglas
 

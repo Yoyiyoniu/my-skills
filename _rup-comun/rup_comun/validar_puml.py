@@ -93,10 +93,13 @@ def _limpiar(nombre):
 
 
 def _lineas(texto):
-    """Produce (número, línea) sin vacías, comentarios ni el contenido de notas."""
-    en_nota = False
+    """Produce (número, línea) sin vacías, comentarios, el contenido de notas ni bloques <style>."""
+    en_nota = en_estilo = False
     for numero, cruda in enumerate(texto.splitlines(), 1):
         linea = cruda.strip()
+        if en_estilo or linea.lower() == "<style>":
+            en_estilo = linea.lower() != "</style>"
+            continue
         if en_nota:
             en_nota = not re.match(r"^end\s*r?h?note$", linea, re.I)
             continue
@@ -247,8 +250,42 @@ def _revisar_escritura(numero, m, participantes, pila, primero, revisar_texto=_r
     return problemas
 
 
-def _secuencia(lineas, revisar_texto=_revisar_mensaje_texto):
+def _revisar_orden_base(numero, m, participantes, diseno):
+    """Una sola base, siempre a la derecha del todo; el DDS no lleva estereotipos."""
+    problemas = []
+    if "basedatos" in participantes.values():
+        if m.group(1).lower() == "database":
+            problemas.append(Problema(numero, "P7-BD-UNICA", "El sistema usa una sola base de datos", ERROR))
+        else:
+            problemas.append(Problema(numero, "P7-BD-ULTIMA", "La base de datos va al final, a la derecha del todo", ERROR))
+    if diseno and m.group(6):
+        problemas.append(Problema(numero, "DD-ESTEREOTIPO", f"El DDS no lleva estereotipos: quita {m.group(6)}", ERROR))
+    return problemas
+
+
+def _externos_sin_estereotipo(lineas):
+    """El DDS no lleva <<sistema>>: un actor que habla con el control o una entidad, y nunca con la pantalla, es externo."""
+    tipos = {}
+    for _, linea in lineas:
+        m = PARTICIPANTE.match(re.sub(r"^create\s+", "", linea, flags=re.I))
+        if m:
+            tipos[_limpiar(m.group(3) or m.group(4) or m.group(2))] = m.group(1).lower()
+    externos, con_pantalla = set(), set()
+    for _, linea in lineas:
+        m = MENSAJE.match(linea)
+        if m:
+            origen, destino, _ = _sentido(m)
+            for actor, otro in ((origen, destino), (destino, origen)):
+                if tipos.get(actor) == "actor" and tipos.get(otro) in ("control", "entity"):
+                    externos.add(actor)
+                elif tipos.get(actor) == "actor" and tipos.get(otro) == "boundary":
+                    con_pantalla.add(actor)
+    return externos - con_pantalla
+
+
+def _secuencia(lineas, revisar_texto=_revisar_mensaje_texto, diseno=False):
     problemas, participantes, bloques, pila = [], {}, [], []
+    externos = _externos_sin_estereotipo(lineas) if diseno else set()
     primero = True
     for numero, linea in lineas:
         creacion = re.match(r"^create\s+(.+)$", linea, re.I)
@@ -261,7 +298,11 @@ def _secuencia(lineas, revisar_texto=_revisar_mensaje_texto):
             continue
         m = PARTICIPANTE.match(linea)
         if m:
+            problemas += _revisar_orden_base(numero, m, participantes, diseno)
             problemas += _revisar_participante(numero, m, participantes)
+            ident = _limpiar(m.group(3) or m.group(4) or m.group(2))
+            if participantes[ident] == "actor" and ident in externos:
+                participantes[ident] = "externo"
         elif BLOQUE.match(linea):
             if not linea.lower().startswith("ref"):
                 bloques.append((numero, linea.split()[0], list(pila)))
@@ -962,8 +1003,8 @@ def _despliegue(texto):
         if m:
             ident = m.group(2) or m.group(3) or _limpiar(m.group(1))
             estereotipo = (m.group(4) or "").strip().lower()
-            if estereotipo not in ("processor", "device"):
-                problemas.append(Problema(numero, "D2", f"El nodo «{ident}» no dice si es procesador o dispositivo",
+            if estereotipo not in ("processor", "device", "node"):
+                problemas.append(Problema(numero, "D2", f"El nodo «{ident}» no dice si es procesador, dispositivo o nodo",
                                           ERROR))
             nodos_declarados[ident] = numero
             declarados.add(ident)
@@ -1023,5 +1064,5 @@ def analizar(texto, tipo=None):
     if tipo == DESPLIEGUE:
         return sorted(problemas + _despliegue(texto), key=lambda p: p.linea)
     revisar = {SECUENCIA: _secuencia, CLASES: _clases, ESTADOS: _estados,
-               DISENO_SEC: lambda ls: _secuencia(ls, _revisar_mensaje_texto_diseno), DISENO_CLASES: _clases_diseno}[tipo]
+               DISENO_SEC: lambda ls: _secuencia(ls, _revisar_mensaje_texto_diseno, True), DISENO_CLASES: _clases_diseno}[tipo]
     return sorted(problemas + revisar(lineas), key=lambda p: p.linea)

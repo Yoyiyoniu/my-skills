@@ -331,7 +331,7 @@ def test_reglas_con_control_estan_en_el_validador():
 # Forma de la referencia
 
 REF = ('@startuml\nactor A\nboundary "Pantalla Inmuebles" as UI\ncontrol "Control Inmuebles" as CTRL\n'
-       'database "BD Inmuebles" as BD\nactor S <<sistema>>\n{}\n@enduml\n')
+       'actor S <<sistema>>\ndatabase "BD Inmuebles" as BD\n{}\n@enduml\n')
 
 
 def ref(*mensajes):

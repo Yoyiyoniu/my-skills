@@ -93,7 +93,7 @@ Forma Pascal: `CantidadDeDinero`. Forma Camel: `fechaDeInicio`. Acrónimos: dos 
 | F1 pide forma Pascal para operaciones de sistema. F5 pide la convención del lenguaje. | Forma Camel en clases y mensajes: F1 se refiere a operaciones de sistema, que estos diagramas no usan. |
 | P7 p. 6 muestra mensajes como `Validar cursos seleccionados()`. F3 y F5 piden firma. | Firma, como en M3. El ejemplo de la práctica no fija una regla. |
 | F3 pide respuestas como nombres o asignaciones. R1 las escribe en prosa (`lista de inmuebles`, `OK`). | Prosa (M5): manda la referencia de la profesora. |
-| P7 pide un diagrama por subflujo (S1), prohíbe `database` (S15), nombra `GUI<Nombre>` (S9) y deja el sistema externo a la entidad (S7). R1 junta los flujos con `alt`, usa `database`, `Pantalla X` y el control habla con la base. | Se sigue R1 en `rup-diagrama-secuencias`. El validador acepta las dos formas de nombre. |
+| P7 pide un diagrama por subflujo (S1), prohíbe `database` (S15), nombra `GUI<Nombre>` (S9) y deja el sistema externo a la entidad (S7). R1 junta los flujos con `alt`, usa `database`, `Pantalla X` y el control habla con la base. | Se siguen las dos: R1 para la forma (`alt`, `database`, `Pantalla X`) y un diagrama por subflujo, además del diagrama del caso con todo (S1). El validador acepta las dos formas de nombre. |
 
 ## Lo que no se pudo verificar
 

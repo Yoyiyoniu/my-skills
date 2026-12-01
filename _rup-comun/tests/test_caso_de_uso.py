@@ -138,3 +138,83 @@ def test_marca_de_pagina_en_indice(uc, datos_uc, tmp_path):
     sdt = d.element.body.find(qn("w:sdt"))
     assert "TOC" in "".join(i.text or "" for i in sdt.iter(qn("w:instrText")))
     assert "0" not in [du.texto_de(p)[-1] for p in sdt.iter(qn("w:p"))]
+
+
+# --- U25/U30/U31/U32: subflujos, relato único, alternos de fallo y duplicados ---
+
+def relato_sistema(datos):
+    """Flujo básico narrado solo por el Sistema."""
+    for p in datos["contenido"]["flujo_basico"]:
+        if not p["paso"].startswith("El Sistema"):
+            p["paso"] = "El Sistema recibe los datos de la cita del Cliente potencial."
+    return datos
+
+
+def con_subflujo(datos, pasos=("El Sistema registra el cambio de la cita.",)):
+    c = datos["contenido"]
+    c["flujo_basico"].insert(0, {"paso": "El Sistema recibe la operación del Cliente potencial:",
+                                 "subpasos": ["Reagendar cita"]})
+    for f in c["flujos_alternos"]:
+        f["desde_paso"] += 1
+        if "regresa_a_paso" in f:
+            f["regresa_a_paso"] += 1
+    c["subflujos"] = [{"nombre": "Reagendar cita", "pasos": [{"paso": p} for p in pasos]}]
+    return datos
+
+
+def reglas(uc, datos, regla):
+    return [h for h in cli.revisar(uc.TIPO, datos) if h.regla == regla]
+
+
+def test_subflujo_sin_anunciar_se_rechaza(uc, datos_uc):
+    datos = con_subflujo(datos_uc)
+    datos["contenido"]["flujo_basico"][0]["subpasos"] = ["Otra operación"]
+    assert "Reagendar cita" in errores(uc, datos)
+
+
+def test_subflujo_se_muestra_bajo_flujo_basico(uc, datos_uc):
+    doc = uc.construir(limpiar_pendientes(con_subflujo(datos_uc)))
+    titulos = [e.titulo for e in doc.indice]
+    assert titulos.index("Flujo básico") < titulos.index("Reagendar cita") < titulos.index("Flujos alternos")
+
+
+def test_alterno_dentro_de_subflujo_cuenta_sus_pasos(uc, datos_uc, tmp_path):
+    datos = con_subflujo(datos_uc)
+    alterno = datos["contenido"]["flujos_alternos"][1]
+    alterno.update(en_subflujo="Reagendar cita", desde_paso=3)
+    del alterno["finaliza"]
+    alterno["regresa_a_paso"] = 1
+    assert "subflujo Reagendar cita tiene 2 pasos" in errores(uc, datos)
+    alterno["desde_paso"] = 1
+    textos, _ = generar(uc, datos, tmp_path)
+    assert "Este flujo comienza en el paso 1 del subflujo Reagendar cita cuando el Cliente potencial cancela la solicitud." in textos
+    assert "El flujo regresa al paso 1 del subflujo Reagendar cita." in textos
+
+
+def test_paso_del_actor_en_subflujo_bloquea_con_basico_del_sistema(uc, datos_uc):
+    datos = con_subflujo(relato_sistema(datos_uc), ["El Cliente potencial confirma el cambio."])
+    assert [h.nivel for h in reglas(uc, datos, "U30")] == [BLOQUEA]
+
+
+def test_paso_del_actor_en_alterno_bloquea_con_basico_del_sistema(uc, datos_uc):
+    datos = relato_sistema(datos_uc)
+    datos["contenido"]["flujos_alternos"][0]["pasos"].append({"paso": "El Cliente potencial corrige los datos."})
+    assert [h.nivel for h in reglas(uc, datos, "U30")] == [BLOQUEA]
+
+
+def test_basico_narrado_por_el_actor_no_aplica_u30(uc, datos_uc):
+    datos_uc["contenido"]["flujos_alternos"][0]["pasos"].append({"paso": "El Cliente potencial corrige los datos."})
+    assert reglas(uc, datos_uc, "U30") == []
+
+
+def test_alterno_solicitado_por_el_actor_avisa(uc, datos_uc):
+    datos_uc["contenido"]["flujos_alternos"][1]["condicion"] = "el Cliente potencial solicita reagendar la cita"
+    assert [h.nivel for h in reglas(uc, datos_uc, "U31")] == [AVISA]
+
+
+def test_alta_sin_alterno_de_duplicado_avisa(uc, datos_uc):
+    alternos = datos_uc["contenido"]["flujos_alternos"]
+    duplicado = next(f for f in alternos if f["nombre"] == "Cita duplicada")
+    assert reglas(uc, datos_uc, "U32") == []
+    alternos.remove(duplicado)
+    assert [h.nivel for h in reglas(uc, datos_uc, "U32")] == [AVISA]
