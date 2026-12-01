@@ -12,7 +12,7 @@ Cómo se escribe cada elemento del diseño. Las reglas del análisis están en `
 | DD4 | Llamada recibida sin método | Toda llamada recibida por una clase es un método suyo en el `DDC` | | P8 p. 8 | Error |
 | DD5 | Método sin llamadas | Un método que ninguna secuencia de diseño invoca se señala | | P8 p. 8, deducida | Aviso |
 | DD6 | Multiplicidad | Rango `min..max`, nunca `*` solo | `prestamos : Prestamo [0..*]` | P8 p. 10 | Error |
-| DD7 | Entidad del modelo ausente | Toda entidad del dominio que el caso de uso manipula aparece como `entity` en el `DDS` y como clase `<<entity>>` en el `DDC` | | P8 p. 12, adaptada | Bloquea |
+| DD7 | Entidad del modelo ausente | Toda entidad del dominio que el caso de uso manipula aparece como `entity` en el `DDS` (sin estereotipo) y como clase `<<entity>>` en el `DDC` | | P8 p. 12, adaptada | Bloquea |
 
 Mantienen su forma del análisis: M1 (el primer mensaje lo envía el actor), M2 y M6 (prosa con un actor), M5 (respuesta entre objetos en prosa), M7 (la respuesta vuelve a quien hizo la llamada), M8 (respuesta obvia no se modela), M10 (no se usa un argumento antes de existir), M13 (cada mensaje llega a quien tiene los datos) y la matriz de comunicación P7.
 
@@ -23,7 +23,7 @@ Mantienen su forma del análisis: M1 (el primer mensaje lo envía el actor), M2 
 - **Respuestas** (M5): prosa sin paréntesis: `lista de préstamos`, `OK`, `usuario vigente`.
 - **Métodos del `DDC`** (DD2 y DD4): el generador los toma de `contenido.clases`; el cruce bloquea la versión final si una llamada recibida no está declarada (DD4) y avisa si un método no recibe llamadas (DD5).
 - **Atributos** (DD3): `- titulo : String`. El tipo va en Pascal: clases de Java (`String`, `Integer`, `Float`) o del dominio (`Prestamo`, `Libro`). Sin tipo, `[PENDIENTE: tipo de X]`.
-- **Entidades del dominio** (D11, D12, DD7): las clases del modelo que el caso de uso manipula se declaran como `entity` en el `DDS` y como `<<entity>>` en el `DDC`, con sus atributos y relaciones. El control les envía firmas Java dentro del mismo fragmento y rama; la base de datos conserva su propia clase y su estereotipo `<<database>>`. Falta una entidad y el validador bloquea la versión final con DD7.
+- **Entidades del dominio** (D11, D12, DD7): las clases del modelo que el caso de uso manipula se declaran como `entity` en el `DDS` y como `<<entity>>` en el `DDC`, con sus atributos y relaciones. El control les envía firmas Java dentro del mismo fragmento y rama; la base de datos única va al final del `DDS`, sin estereotipo, y es la clase `<<database>>` del `DDC`. Falta una entidad y el validador bloquea la versión final con DD7.
 - **Pendientes:** cualquier `[PENDIENTE: ...]` en firmas, tipos o argumentos impide la versión final; solo se genera un borrador con `--borrador`.
 
 ## Revisión manual

@@ -5,7 +5,7 @@ description: Convierte la realización de análisis de un caso de uso en su real
 
 # Realización de casos de uso de diseño
 
-Convierte los `DS`/`DC` de análisis en `DDS`/`DDC` (práctica 8): conserva fragmentos y ramas del análisis y amplía los participantes con una línea de vida por cada entidad del modelo de dominio que el caso de uso manipula; cambia la forma de los mensajes a Java. No genera imágenes.
+Convierte los `DS`/`DC` de análisis en `DDS`/`DDC` (práctica 8): conserva fragmentos y ramas del análisis y amplía los participantes con una línea de vida por cada entidad del modelo de dominio que el caso de uso manipula; cambia la forma de los mensajes a Java. Genera lo mismo que el análisis: el `DDS` del caso completo, con separadores por subflujo, y un `DDS` por cada subflujo. No genera imágenes; ver «Imágenes» en `rup-diagrama-secuencias`.
 
 ## Antes de escribir
 
@@ -26,7 +26,8 @@ Lee estos archivos, en este orden:
 - **Entre objetos, firma Java; con un actor y en las respuestas, prosa.** `registrarPrestamo(usuario, libros)`, nunca `registrar_prestamo()` ni «registrar préstamo» entre objetos.
 - **Cada llamada recibida es un método.** Si una clase recibe una firma en el `DDS`, la declara en el `DDC`; la versión final no se genera si falta (DD4).
 - **Cada pregunta y respuesta se guarda** en `preguntas-respuestas.md`, con la sección `## DDS <Caso de uso>`.
-- **El Modelo existe en los dos diagramas.** Cada entidad del dominio que el caso de uso manipula se declara como `entity` en el `DDS` y como clase `<<entity>>` en el `DDC`, con atributos y relaciones del modelo. La base de datos conserva su clase y su estereotipo `<<database>>`.
+- **El Modelo existe en los dos diagramas.** Cada entidad del dominio que el caso de uso manipula se declara como `entity` en el `DDS` y como clase `<<entity>>` en el `DDC`, con atributos y relaciones del modelo. El `DDS` no lleva estereotipos: el `DDC` sí. La base de datos única va al final del `DDS` y es la clase `<<database>>` del `DDC`.
+- **Sin estereotipos en el DDS.** Ni `<<entity>>` ni `<<sistema>>`. Un actor externo no lleva estereotipo: se reconoce porque va después del control y nunca habla con la pantalla. El validador informa DD-ESTEREOTIPO.
 - **Falta una entidad, no hay versión final.** El validador informa DD7 con línea, regla y motivo; solo se permite un borrador.
 - **El usuario no instala nada.** Todo funciona con `python3`. No pidas Java, Graphviz, PlantUML ni imágenes.
 
@@ -50,7 +51,7 @@ Lee estos archivos, en este orden:
    ```bash
    python3 .claude/skills/rup-diagrama-secuencias-diseno/scripts/generar.py diseno.json
    ```
-   Queda en `docs/diagramas-secuencia/DDS <Caso de uso>.puml` y `docs/diagrama-clases/DDC <Caso de uso>.puml`. Con `matricula` en el JSON, los archivos se llaman `123456-DDS Prestar libros.puml` y `123456-DDC Prestar libros.puml`, como pide la práctica.
+   Queda en `docs/diagramas-secuencia/`: `DDS <Caso de uso>.puml` (todo el caso, con separadores `== Subflujo ==`) y `DDS <Caso de uso> - <Subflujo>.puml` por subflujo; y en `docs/diagrama-clases/`: `DDC <Caso de uso>.puml`. Con `--salida CARPETA` van a otra carpeta; el generador no crea carpetas por caso de uso. Con `matricula` en el JSON, los archivos se llaman `123456-DDS Prestar libros.puml` y `123456-DDC Prestar libros.puml`, como pide la práctica.
 9. **Informa** de los avisos que queden (métodos sin llamadas, DD5), de los bloqueos DD4 y DD7 y de lo que no se pudo comprobar.
 
 Si aún hay pendientes, genera un borrador y dilo con claridad:
@@ -58,6 +59,10 @@ Si aún hay pendientes, genera un borrador y dilo con claridad:
 ```bash
 python3 .claude/skills/rup-diagrama-secuencias-diseno/scripts/generar.py diseno.json --borrador
 ```
+
+## Imágenes
+
+Igual que en `rup-diagrama-secuencias`: cada `.puml` tiene su imagen con el mismo nombre y se renderiza con `plantuml -tpng -pipe < "X.puml" > "X.png"`. No uses `plantuml -tpng archivo.puml`, porque el identificador de `@startuml` (`DDS01_...`) cambiaría el nombre.
 
 ## Revisar un `.puml` existente
 

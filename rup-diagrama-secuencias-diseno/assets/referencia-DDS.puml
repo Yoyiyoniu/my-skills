@@ -5,11 +5,11 @@ autonumber
 actor Bibliotecario
 boundary "Pantalla Préstamos" as UI
 control "Control Préstamos" as CTRL
+entity "Prestamo" as Prestamo
+entity "Libro" as Libro
+entity "Usuario" as Usuario
+actor "Sistema de Inscripción" as SistemadeInscripcion
 database "BD Prestamos" as BD
-entity "Prestamo" as Prestamo <<entity>>
-entity "Libro" as Libro <<entity>>
-entity "Usuario" as Usuario <<entity>>
-actor "Sistema de Inscripción" as SistemadeInscripcion <<sistema>>
 
 Bibliotecario -> UI : Ingresar a préstamos
 UI -> CTRL : obtenerPrestamos()

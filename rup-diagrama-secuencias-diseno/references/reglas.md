@@ -25,12 +25,14 @@ Fragmentos, ramas y flujos no cambian. Los participantes del análisis se conser
 | D4 | Los parámetros y los atributos llevan multiplicidad: `1`, `0..1`, `0..*`, `1..*`, `n` o `min..max`. | P8 pp. 10-11, literal |
 | D5 | Cada línea de vida del diseño corresponde a la clase de la realización: los lifelines del `DDS` son las clases del `DDC`. | P8 p. 12, literal |
 | D6 | Los fragmentos `alt`/`opt`/`loop`, las ramas y los flujos son los del análisis; los participantes se amplían con entidades del dominio (D6 de participantes idénticos queda sustituida aquí). | P8 pp. 7-8 y 12, adaptada |
-| D11 | Cada entidad del dominio que el caso de uso manipula se declara como `entity` en el `DDS` y como clase `<<entity>>` en el `DDC`, con atributos y relaciones del modelo. La base de datos conserva su propia clase. | P8 p. 12, adaptada del ejemplo |
+| D11 | Cada entidad del dominio que el caso de uso manipula se declara como `entity` en el `DDS`, sin estereotipo, y como clase `<<entity>>` en el `DDC`, con atributos y relaciones del modelo. La base de datos única va al final del `DDS` y es la clase `<<database>>` del `DDC`. | P8 p. 12, adaptada; decisión del usuario |
 | D12 | Los mensajes del control a una entidad son firmas Java dentro del mismo fragmento y rama; la entidad responde en prosa con línea punteada. | P8 p. 8, deducida |
 | DD7 | Si una entidad del modelo no aparece como línea de vida y clase en el diseño, el validador informa línea, regla y motivo y solo se permite un borrador. | Adaptada de DD4 |
 | D7 | Los mensajes con un actor siguen en prosa: el actor no es código. | Deducida: el diseño renombra mensajes entre clases |
 | D8 | Java: métodos y atributos en `camelCase`, sin guion bajo; los tipos solo cuando el usuario los da; sin ellos, `[PENDIENTE: tipo de X]`. | P8 p. 282, literal Java |
 | D9 | Los tipos son clases de Java (`String`, `Integer`, `Float`) o del dominio (`Prestamo`, `Libro`). No se escribe notación de corchetes de C. | P8 p. 3, adaptada |
+| D13 | El `DDS` no lleva estereotipos (`<<entity>>`, `<<sistema>>`); el `DDC` sí. Un actor externo se reconoce porque va después del control y nunca habla con la pantalla. | Decisión del usuario; DD-ESTEREOTIPO |
+| D14 | Los subflujos son los del análisis: el `DDS` del caso lleva todo, con separadores `== Subflujo ==`, y cada subflujo tiene además su `DDS`. | Decisión del usuario |
 | D10 | Los mensajes a la base de datos también son firmas Java en el diseño: la base es un objeto más que el control invoca. Cambia respecto al análisis (prosa, M14). | P8 p. 8, deducida: se renombran todos los mensajes entre clases |
 
 ## Lo que la práctica exige entregar
@@ -48,5 +50,6 @@ Fragmentos, ramas y flujos no cambian. Los participantes del análisis se conser
   - `"atributos"`: opcional. `{ "nombre", "tipo", "multiplicidad" }`. `tipo` es obligatorio salvo que sea `[PENDIENTE: tipo de X]`; `multiplicidad` es opcional.
 - `fuentes.caso_de_uso` y `fuentes.dominio`: igual que en el análisis, para los cruces.
 - `matricula`: opcional. Cambia los nombres de archivo a `Matrícula-DDS/DDC`.
+- `contenido.participantes` y `ref`: igual que en el análisis. La base es única, va al final y no lleva `guarda`.
 
 El `DDC` muestra cada clase como `class "Nombre del participante" as Id <<estereotipo>>`, con sus métodos y atributos dentro, y las mismas `relaciones` que el análisis.

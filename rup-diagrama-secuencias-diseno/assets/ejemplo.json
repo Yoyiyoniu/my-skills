@@ -24,10 +24,7 @@
       },
       {
         "nombre": "BDPrestamos",
-        "tipo": "basedatos",
-        "guarda": [
-          "Prestamo"
-        ]
+        "tipo": "basedatos"
       },
       {
         "nombre": "Prestamo",

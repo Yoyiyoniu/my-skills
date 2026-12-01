@@ -17,7 +17,8 @@ NO uses `*` solo en una multiplicidad: 0..*, 1..*, 0..1.
 NO modifiques los archivos DS y DC de análisis: el diseño se escribe aparte y parte de ellos.
 NO uses participant, collections ni queue, ni conectes lo que la matriz del análisis prohíbe.
 NO borres los fragmentos alt, opt ni loop: la cobertura de flujos es la misma.
-NO dejes la base de datos como única `<<entity>>`: las clases `<<entity>>` son las entidades del dominio; la base conserva su propia clase.
+NO pongas estereotipos en el DDS: ni `<<entity>>` ni `<<sistema>>`. El DDC sí los lleva.
+NO pongas más de una base de datos: el sistema usa una, al final del DDS.
 NO dejes fuera del DDS ni del DDC una entidad del dominio que el caso de uso manipula: el validador lo bloquea con DD7.
 NO supongas datos del caso de uso: lee el UCS y su modelo de dominio, y pregunta lo que falte.
 NO pidas instalar nada: Java, Graphviz, PlantUML ni imágenes. Todo con python3.
@@ -28,7 +29,9 @@ NO pidas instalar nada: Java, Graphviz, PlantUML ni imágenes. Todo con python3.
 | Firmas, métodos o tipos inventados | Bloquea | P8 p. 8, «nada se inventa» |
 | Participantes, fragmentos o ramas del análisis cambiados | Manual | D6 |
 | Entidad del dominio ausente en el DDS o el DDC | Bloquea | DD7 |
-| Base de datos como única `<<entity>>` | Error | D11 |
+| Estereotipo en el DDS | Error | D13 |
+| Más de una base de datos | Error | P7-BD-UNICA |
+| Base de datos que no va al final | Error | P7-BD-ULTIMA |
 | Mensaje del análisis que falta en el diseño | Error | D6 |
 | Firma con un actor | Error | M2, M6 |
 | Prosa entre objetos o a la base | Error | DD1 |
