@@ -1,0 +1,59 @@
+---
+import Diagrama from "./Diagrama.astro";
+
+interface Props {
+	titulo: string;
+	archivo: string;
+	origen: string;
+	imagen?: string;
+	ancho?: number;
+	alto?: number;
+	diagrama?: string;
+	porQue?: string[];
+}
+
+const { titulo, archivo, origen, imagen, ancho = 1200, alto = 529, diagrama, porQue = [] } = Astro.props;
+const nombre = archivo.split("/").pop();
+const anotado = imagen?.includes("anotada") ?? false;
+---
+
+<section class="my-12 rounded-cards border border-stone bg-paper-white p-8">
+	<h3 class="font-matter text-subheading text-ink">{titulo}</h3>
+	<div class="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
+		<div>
+			{
+				imagen ? (
+					<figure class="overflow-hidden rounded-cards border border-stone bg-bright-card">
+						<img
+							src={imagen}
+							alt={anotado ? `Fragmento anotado del documento: ${titulo}` : `Diagrama del proyecto SGI: ${titulo}`}
+							width={ancho}
+							height={alto}
+							class="w-full h-auto"
+						/>
+						<figcaption class="border-t border-stone px-6 py-4 text-body text-slate">
+							{anotado
+								? "Recuadro y flecha sobre la parte del documento que se explica a la derecha."
+								: "Diagrama terminado del proyecto SGI."}
+						</figcaption>
+					</figure>
+				) : diagrama ? (
+					<Diagrama titulo={titulo} archivo={diagrama} descripcion="Diagrama real del proyecto SGI" />
+				) : null
+			}
+		</div>
+		<aside>
+			<p class="text-caption uppercase tracking-[0.12em] text-graphite">Por qué se hizo así</p>
+			{porQue.map((parrafo) => <p class="mt-3 text-body leading-relaxed text-iron">{parrafo}</p>)}
+			<a
+				href={archivo}
+				download
+				aria-label={`Descargar ejemplo original ${nombre}`}
+				class="mt-6 inline-block rounded-buttons bg-ink px-4 py-2 text-body font-medium text-paper-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+			>
+				Descargar original
+			</a>
+			<p class="mt-3 font-paper-mono text-caption text-graphite">{origen}</p>
+		</aside>
+	</div>
+</section>

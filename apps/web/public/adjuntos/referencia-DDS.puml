@@ -1,0 +1,55 @@
+@startuml DDS01_Prestar_libros
+title SB - DDS Prestar libros
+hide footbox
+autonumber
+actor Bibliotecario
+boundary "Pantalla Préstamos" as UI
+control "Control Préstamos" as CTRL
+database "BD Prestamos" as BD
+entity "Prestamo" as Prestamo <<entity>>
+entity "Libro" as Libro <<entity>>
+entity "Usuario" as Usuario <<entity>>
+actor "Sistema de Inscripción" as SistemadeInscripcion <<sistema>>
+
+Bibliotecario -> UI : Ingresar a préstamos
+UI -> CTRL : obtenerPrestamos()
+CTRL -> BD : consultarPrestamos()
+BD --> CTRL : lista de préstamos
+CTRL --> UI : lista de préstamos
+UI --> Bibliotecario : Mostrar préstamos y opciones
+alt Registrar préstamo
+  Bibliotecario -> UI : Seleccionar "Nuevo préstamo"
+  UI --> Bibliotecario : Mostrar formulario de préstamo
+  Bibliotecario -> UI : Ingresar usuario y libros
+  UI -> CTRL : validarUsuario(usuario)
+  CTRL -> Usuario : verificarAdeudo(usuario)
+  Usuario --> CTRL : sin adeudo
+  CTRL -> SistemadeInscripcion : consultarUsuario(usuario)
+  SistemadeInscripcion --> CTRL : datos del usuario
+  alt Usuario con adeudo
+    CTRL --> UI : usuario con adeudo
+    UI --> Bibliotecario : Indicar que el usuario tiene adeudos
+  else Usuario vigente
+    CTRL --> UI : usuario vigente
+    Bibliotecario -> UI : Confirmar préstamo
+    UI -> CTRL : registrarPrestamo(usuario, libros)
+    CTRL -> Libro : reservarLibros(libros)
+    Libro --> CTRL : libros reservados
+    CTRL -> Prestamo : crearPrestamo(usuario, libros)
+    Prestamo --> CTRL : prestamo creado
+    CTRL -> BD : insertarPrestamo(prestamo)
+    BD --> CTRL : OK
+    CTRL --> UI : registro exitoso
+    UI --> Bibliotecario : "Préstamo registrado correctamente"
+  end
+else Consultar préstamo
+  Bibliotecario -> UI : Seleccionar préstamo del listado
+  UI -> CTRL : obtenerPrestamo(id)
+  CTRL -> Prestamo : obtenerDatosPrestamo(id)
+  Prestamo --> CTRL : datos del prestamo
+  CTRL -> BD : consultarPrestamo(prestamo)
+  BD --> CTRL : datos del préstamo
+  CTRL --> UI : datos del préstamo
+  UI --> Bibliotecario : Mostrar información del préstamo
+end
+@enduml

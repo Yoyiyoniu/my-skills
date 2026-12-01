@@ -1,0 +1,15 @@
+@startuml
+title DE Contrato
+hide empty description
+' Contrato: Acuerdo de renta de un inmueble. Queda Vigente cuando todas las partes lo firman; si falta una firma, se cancela.
+
+state ListoParaFirmar
+state Vigente
+state Cancelado
+
+[*] --> ListoParaFirmar
+ListoParaFirmar --> Vigente : firma de todas las partes
+ListoParaFirmar --> Cancelado : cancelación del contrato [faltan firmas]
+Vigente --> [*]
+Cancelado --> [*]
+@enduml

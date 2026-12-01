@@ -1,0 +1,120 @@
+@startuml
+title DP Sistema de Gestión de Inmuebles
+' Sistema de Gestión de Inmuebles: Sistema con el que la inmobiliaria renta sus inmuebles y da seguimiento a contratos, pagos y reparaciones.
+
+package "Sistema de Gestión de Inmuebles" as SistemadeGestiondeInmuebles {
+  ' Usuarios: Cuentas de los usuarios, sus roles y los horarios en que el Administrador atiende.
+  package "Usuarios" as Usuarios {
+  }
+  note bottom of Usuarios
+    + Administrador
+    + Arrendatario
+    + EncargadaDeContratos
+    + Horario
+    + Usuario
+    + BDHorarios
+    + BDUsuarios
+    - PantallaUsuarios
+    - ControlUsuarios
+  end note
+
+  ' Inmuebles: Alta y edición de inmuebles, y el catálogo que consultan los clientes. ControlInmuebles también lee BDContratos, pero esa dependencia no se dibuja y queda por revisar.
+  package "Inmuebles" as Inmuebles {
+  }
+  note bottom of Inmuebles
+    + Inmueble
+    + BDInmuebles
+    - PantallaCatalogo
+    - PantallaInmuebles
+    - ControlCatalogo
+    - ControlInmuebles
+  end note
+
+  ' Contratos: Preparación, consulta y firma de los contratos de renta.
+  package "Contratos" as Contratos {
+  }
+  note bottom of Contratos
+    + Contrato
+    + Firma
+    + PlantillaDeContrato
+    + BDContratos
+    + BDPlantillasDeContrato
+    - PantallaContratos
+    - PantallaGestiondeContratos
+    - ControlConsultadeContratos
+    - ControlFirmadeContratos
+    - ControlGestiondeContratos
+  end note
+
+  ' Mantenimiento: Incidencias que reporta el Arrendatario, las reparaciones que las atienden y sus evidencias.
+  package "Mantenimiento" as Mantenimiento {
+  }
+  note bottom of Mantenimiento
+    + EvidenciaDeReparacion
+    + Incidencia
+    + Reparacion
+    + BDEvidencias
+    + BDIncidencias
+    + BDReparaciones
+    - PantallaIncidencias
+    - PantallaReparaciones
+    - ControlIncidencias
+    - ControlReparaciones
+  end note
+
+  ' Cobranza: Cobros de renta, pagos, recibos y recordatorios de pago.
+  package "Cobranza" as Cobranza {
+  }
+  note bottom of Cobranza
+    + Cobro
+    + Pago
+    + Recibo
+    + RecordatorioDePago
+    + BDCobros
+    + BDPagos
+    + BDRecibos
+    - PantallaCobros
+    - PantallaPagos
+    - PantallaRecibos
+    - ControlCobros
+    - ControlPagos
+    - ControlRecibos
+  end note
+
+  ' Citas: Citas que piden los clientes potenciales para visitar un inmueble.
+  package "Citas" as Citas {
+  }
+  note bottom of Citas
+    + Cita
+    + ClientePotencial
+    + BDCitas
+    - PantallaCitas
+    - ControlCitas
+  end note
+
+  ' Notificaciones: Avisos que reciben los usuarios por correo, en la aplicación o en su dispositivo.
+  package "Notificaciones" as Notificaciones {
+  }
+  note bottom of Notificaciones
+    + Notificacion
+    + BDNotificaciones
+  end note
+}
+
+' Pasarela de pago: Servicio externo con el que el Arrendatario paga la renta en MXN o USD.
+package "Pasarela de pago" as Pasareladepago <<sistema externo>> {
+}
+
+Inmuebles ..> Usuarios : <<import>>
+Contratos ..> Inmuebles : <<import>>
+Contratos ..> Usuarios : <<import>>
+Mantenimiento ..> Inmuebles : <<import>>
+Mantenimiento ..> Usuarios : <<import>>
+Mantenimiento ..> Notificaciones : <<access>>
+Cobranza ..> Usuarios : <<import>>
+Cobranza ..> Notificaciones : <<access>>
+Cobranza ..> Pasareladepago : <<access>>
+Citas ..> Inmuebles : <<import>>
+Citas ..> Usuarios : <<import>>
+Notificaciones ..> Usuarios : <<import>>
+@enduml

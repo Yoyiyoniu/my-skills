@@ -1,0 +1,33 @@
+---
+interface Props {
+	titulo: string;
+	archivo: string;
+	descripcion?: string;
+}
+
+const { titulo, archivo, descripcion } = Astro.props;
+---
+
+<figure class="my-10 overflow-hidden rounded-cards border border-stone bg-paper-white">
+	<div class="p-8">
+		<div
+			data-puml={archivo}
+			role="img"
+			aria-label={`Diagrama: ${titulo}`}
+			class="[&_svg]:mx-auto [&_svg]:block [&_svg]:max-w-full"
+		></div>
+		<p data-aviso hidden class="text-body text-iron">
+			El diagrama no está disponible en este momento. La metodología de esta página
+			sigue completa.
+		</p>
+		<noscript>
+			<p class="text-body text-iron">
+				El diagrama necesita JavaScript para renderizarse. La metodología de esta
+				página sigue completa.
+			</p>
+		</noscript>
+	</div>
+	<figcaption class="border-t border-stone px-8 py-4 font-matter text-body text-slate">
+		{titulo}{descripcion ? `: ${descripcion}` : ""}
+	</figcaption>
+</figure>

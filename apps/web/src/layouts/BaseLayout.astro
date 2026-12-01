@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title}</title>
+		<script is:inline src="/vendor/plantuml/viz-global.js"></script>
+		<script src="../scripts/diagramas.js"></script>
+		<script is:inline src="/scripts/guia.js" defer></script>
+	</head>
+	<body
+		class="min-h-screen bg-bone-canvas font-inter text-ink antialiased selection:bg-stone selection:text-ink"
+	>
+		<header class="border-b border-stone">
+			<div class="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-5">
+				<a
+					href="/"
+					class="flex items-center gap-3 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+				>
+					<span aria-hidden="true" class="h-3.5 w-3.5 rounded-buttons bg-studio-blue"></span>
+					<span class="text-base font-semibold text-ink">Guía RUP</span>
+				</a>
+				<span class="text-caption text-iron">Metodología y ejemplos terminados</span>
+			</div>
+		</header>
+
+		<main class="mx-auto max-w-[1200px] px-6 py-16">
+			<slot />
+		</main>
+
+		<footer class="border-t border-stone">
+			<div class="mx-auto max-w-[1200px] px-6 py-8 text-body text-iron">
+				Documentación RUP basada en las reglas y ejemplos del repositorio de skills.
+			</div>
+		</footer>
+	</body>
+</html>

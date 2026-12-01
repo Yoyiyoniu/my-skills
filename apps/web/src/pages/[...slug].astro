@@ -1,0 +1,188 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Diagrama from "../components/Diagrama.astro";
+import FichaAdjunto from "../components/FichaAdjunto.astro";
+import EjemploReal from "../components/EjemploReal.astro";
+import { recorrido } from "../data/recorrido";
+import { fuentes } from "../data/fuentes";
+
+export async function getStaticPaths() {
+	const entries = await getCollection("rup");
+	const publicados = new Set(entries.map((entry) => entry.id));
+	const orden = recorrido.filter((artefacto) => publicados.has(artefacto.id));
+
+	return entries.map((entry) => {
+		const posicion = orden.findIndex((artefacto) => artefacto.id === entry.id);
+		return {
+			params: { slug: entry.id },
+			props: {
+				entry,
+				anterior: posicion > 0 ? orden[posicion - 1] : null,
+				siguiente:
+					posicion >= 0 && posicion < orden.length - 1 ? orden[posicion + 1] : null,
+			},
+		};
+	});
+}
+
+const { entry, anterior, siguiente } = Astro.props;
+const { Content, headings } = await render(entry);
+const citas = entry.data.fuentes.map((id) => {
+	const fuente = fuentes[id];
+	if (!fuente) throw new Error(`Fuente desconocida: ${id}`);
+	return { id, ...fuente };
+});
+
+const secciones = [
+	...headings
+		.filter((heading) => heading.depth === 2 && heading.text !== "Fuentes y papel de referencia")
+		.map((heading) => ({ id: heading.slug, titulo: heading.text })),
+	...(entry.data.adjuntos.length > 0
+		? [{ id: "ejemplos-descargables", titulo: "Ejemplos descargables" }]
+		: []),
+];
+---
+
+<BaseLayout title={`${entry.data.titulo} | Guía RUP`}>
+	<div class="grid gap-12 lg:grid-cols-[200px_minmax(0,1fr)_220px]">
+		<nav aria-label="Documentación RUP" class="order-first self-start lg:sticky lg:top-8">
+			<p class="text-caption uppercase tracking-[0.12em] text-graphite">Documentación RUP</p>
+			<ol class="mt-4 border-l border-stone">
+				{
+					recorrido.map((artefacto, indice) => (
+						<li>
+							<a
+								href={`/${artefacto.id}/`}
+								aria-current={artefacto.id === entry.id ? "page" : undefined}
+								class="-ml-px flex items-baseline gap-2 border-l-2 border-transparent py-1.5 pl-3 text-body text-slate no-underline hover:text-ink aria-[current=page]:border-ink aria-[current=page]:font-medium aria-[current=page]:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							>
+								<span class="font-paper-mono text-caption text-graphite">
+									{String(indice + 1).padStart(2, "0")}
+								</span>
+								<span>{artefacto.titulo}</span>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</nav>
+
+		<article class="mx-auto w-full max-w-[820px]">
+			<a
+				href="/"
+				class="text-body text-slate no-underline underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+			>
+				Volver al recorrido
+			</a>
+
+			<h1 class="mt-8 font-matter text-heading-sm leading-tight">
+				<span class="text-ink">{entry.data.titulo}</span><br />
+				<span class="text-slate">{entry.data.subtitulo}</span>
+			</h1>
+			<p class="mt-6 max-w-[56ch] font-matter text-body-lg leading-body-lg tracking-body-lg text-iron">
+				{entry.data.resumen}
+			</p>
+
+			<div
+				class="mt-12 font-matter text-body-lg leading-body-lg tracking-body-lg text-iron [&_h2]:scroll-mt-24 [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:font-matter [&_h2]:text-subheading [&_h2]:text-ink [&_h3]:mt-8 [&_h3]:font-matter [&_h3]:text-body-lg [&_h3]:text-ink [&_li]:my-2 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-5 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6"
+			>
+				<Content />
+			</div>
+
+			{entry.data.ejemplo && <EjemploReal {...entry.data.ejemplo} />}
+
+			{entry.data.diagramas.map((diagrama) => <Diagrama {...diagrama} />)}
+
+			{
+				entry.data.adjuntos.length > 0 && (
+					<section class="mt-16 border-t border-stone pt-8">
+						<h2 id="ejemplos-descargables" class="scroll-mt-24 font-matter text-subheading text-ink">
+							Ejemplos descargables
+						</h2>
+						{entry.data.adjuntos.map((adjunto) => (
+							<FichaAdjunto {...adjunto} />
+						))}
+					</section>
+				)
+			}
+
+			{
+				(citas.length > 0 || entry.data.papel) && (
+					<section class="mt-16 border-t border-stone pt-8">
+						<h2 class="font-matter text-subheading text-ink">Fuentes y papel de referencia</h2>
+						{entry.data.papel && (
+							<p class="mt-4 text-body text-iron">
+								<cite class="text-slate">Papel de referencia</cite>: {entry.data.papel}
+							</p>
+						)}
+						{citas.length > 0 && (
+							<ul class="mt-4 grid gap-2">
+								{citas.map((cita) => (
+									<li class="text-body text-iron">
+										<cite class="text-slate">{cita.etiqueta}</cite>: {cita.detalle}
+									</li>
+								))}
+							</ul>
+						)}
+					</section>
+				)
+			}
+
+			<nav
+				aria-label="Navegación entre artefactos"
+				class="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-stone pt-6"
+			>
+				{
+					anterior ? (
+						<a
+							href={`/${anterior.id}/`}
+							class="font-matter text-body text-ink no-underline underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+						>
+							← {anterior.titulo}
+						</a>
+					) : (
+						<span />
+					)
+				}
+				{
+					siguiente ? (
+						<a
+							href={`/${siguiente.id}/`}
+							class="font-matter text-body text-ink no-underline underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+						>
+							{siguiente.titulo} →
+						</a>
+					) : (
+						<span />
+					)
+				}
+			</nav>
+		</article>
+
+		<nav
+			aria-label="En esta lección"
+			data-guia
+			class="order-first self-start lg:order-none lg:sticky lg:top-8"
+		>
+			<p class="text-caption uppercase tracking-[0.12em] text-graphite">En esta lección</p>
+			<ol class="mt-4 border-l border-stone">
+				{
+					secciones.map((seccion, indice) => (
+						<li>
+							<a
+								href={`#${seccion.id}`}
+								class="-ml-px flex items-baseline gap-3 border-l-2 border-transparent py-2 pl-4 text-body text-slate no-underline hover:text-ink aria-[current=true]:border-ink aria-[current=true]:font-medium aria-[current=true]:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							>
+								<span class="font-paper-mono text-caption text-graphite">
+									{String(indice + 1).padStart(2, "0")}
+								</span>
+								<span>{seccion.titulo}</span>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</nav>
+	</div>
+</BaseLayout>

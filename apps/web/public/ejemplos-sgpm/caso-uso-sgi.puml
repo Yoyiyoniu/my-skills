@@ -1,0 +1,91 @@
+@startuml
+top to bottom direction
+skinparam linetype ortho
+title Modelo de casos de uso - Sistema de Gestión de Inmuebles (SGI)
+' Casos y actores tomados de docs/rup/fuentes/UCS *.json.
+' Mantiene la estructura del modelo anterior: frontera del sistema, actores,
+' casos de uso y punto de extensión con su relación <<Extend>>.
+' El único punto de extensión declarado en los UCS vigentes está en
+' "Consultar catálogo de inmuebles", en el paso 4, con "Solicitar cita".
+
+skinparam rectangle {
+  BackgroundColor #C7E4F5
+  BorderColor Black
+}
+skinparam usecase {
+  BackgroundColor #E8F3FB
+  BorderColor Black
+  ArrowColor Black
+}
+
+actor "Cliente potencial" as ClientePotencial
+actor "Arrendatario" as Arrendatario
+actor "Encargada de contratos" as EncargadaDeContratos
+actor "Administrador" as Administrador
+actor "Pasarela de pago" as PasarelaDePago <<sistema externo>>
+
+rectangle "Sistema de Gestión de Inmuebles (SGI)" as SGI {
+  usecase "Administrar inmuebles" as UC_AdministrarInmuebles
+  usecase "Atender incidencia" as UC_AtenderIncidencia
+  usecase "Consultar catálogo de inmuebles" as UC_ConsultarCatalogo
+  usecase "Consultar contrato" as UC_ConsultarContrato
+  usecase "Consultar recibos" as UC_ConsultarRecibos
+  usecase "Dar seguimiento a cobros de renta" as UC_DarSeguimientoCobros
+  usecase "Firmar contratos" as UC_FirmarContratos
+  usecase "Mantener contratos" as UC_MantenerContratos
+  usecase "Mantener usuarios" as UC_MantenerUsuarios
+  usecase "Programar reparación" as UC_ProgramarReparacion
+  usecase "Realizar pago de renta" as UC_RealizarPagoRenta
+  usecase "Solicitar cita" as UC_SolicitarCita
+
+  usecase "Punto de extensión:\nSolicitar cita (paso 4)" as EP_SolicitarCita <<extension point>>
+}
+
+' Punto de extensión del UCS Consultar catálogo de inmuebles
+UC_ConsultarCatalogo .. EP_SolicitarCita
+UC_SolicitarCita ..> EP_SolicitarCita : <<Extend>>
+
+' Cliente potencial
+ClientePotencial -- UC_ConsultarCatalogo
+ClientePotencial -- UC_SolicitarCita
+
+' Arrendatario
+Arrendatario -- UC_AtenderIncidencia
+Arrendatario -- UC_ConsultarContrato
+Arrendatario -- UC_ConsultarRecibos
+Arrendatario -- UC_DarSeguimientoCobros
+Arrendatario -- UC_FirmarContratos
+Arrendatario -- UC_ProgramarReparacion
+Arrendatario -- UC_RealizarPagoRenta
+
+' Encargada de contratos
+EncargadaDeContratos -- UC_ConsultarContrato
+EncargadaDeContratos -- UC_MantenerContratos
+
+' Administrador
+Administrador -- UC_AdministrarInmuebles
+Administrador -- UC_AtenderIncidencia
+Administrador -- UC_ConsultarContrato
+Administrador -- UC_ConsultarRecibos
+Administrador -- UC_DarSeguimientoCobros
+Administrador -- UC_FirmarContratos
+Administrador -- UC_MantenerUsuarios
+Administrador -- UC_ProgramarReparacion
+Administrador -- UC_RealizarPagoRenta
+Administrador -- UC_SolicitarCita
+
+' Sistema externo
+PasarelaDePago -- UC_RealizarPagoRenta
+UC_AdministrarInmuebles -[hidden]down- UC_AtenderIncidencia
+UC_AtenderIncidencia -[hidden]down- UC_ConsultarCatalogo
+UC_ConsultarCatalogo -[hidden]down- EP_SolicitarCita
+EP_SolicitarCita -[hidden]down- UC_SolicitarCita
+UC_ConsultarContrato -[hidden]down- UC_ConsultarRecibos
+UC_ConsultarRecibos -[hidden]down- UC_DarSeguimientoCobros
+UC_DarSeguimientoCobros -[hidden]down- UC_FirmarContratos
+UC_FirmarContratos -[hidden]down- UC_MantenerContratos
+UC_MantenerContratos -[hidden]down- UC_MantenerUsuarios
+UC_MantenerUsuarios -[hidden]down- UC_ProgramarReparacion
+UC_ProgramarReparacion -[hidden]down- UC_RealizarPagoRenta
+UC_RealizarPagoRenta -[hidden]down- UC_ConsultarContrato
+@enduml

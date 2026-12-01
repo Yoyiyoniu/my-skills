@@ -1,17 +1,186 @@
 ---
-import "../styles/global.css";
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Diagrama from "../components/Diagrama.astro";
+import { recorrido } from "../data/recorrido";
+
+const entries = await getCollection("rup");
+const publicados = new Set(entries.map((entry) => entry.id));
+
+const fases = [
+	{
+		titulo: "Fundamentos",
+		descripcion: "El acuerdo inicial y los servicios que el sistema ofrece.",
+		ids: ["documento-vision", "diagrama-casos-de-uso", "ucs"],
+	},
+	{
+		titulo: "Modelado",
+		descripcion: "Los conceptos del negocio y su comportamiento.",
+		ids: ["modelo-dominio", "secuencias-analisis", "diagrama-estados", "diagrama-paquetes"],
+	},
+	{
+		titulo: "Diseño y cierre",
+		descripcion: "La solución, la infraestructura y los documentos de apoyo.",
+		ids: ["diseno-dds-ddc", "diagrama-despliegue", "glosario", "especificacion-suplementaria"],
+	},
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Documentación RUP | Guía paso a paso con ejemplos reales">
+	<section class="mx-auto max-w-[820px]">
+		<h1 class="font-matter text-heading-sm leading-tight tracking-[-0.01em] md:text-display md:leading-display md:tracking-display">
+			<span class="text-ink">Aprende a documentar RUP</span><br />
+			<span class="text-slate">con ejemplos reales del SGI</span>
+		</h1>
+		<p class="mt-8 max-w-[56ch] font-matter text-body-lg leading-body-lg tracking-body-lg text-iron">
+			Un recorrido de once artefactos, del Documento de Visión al Diagrama de Despliegue.
+			Cada página explica la metodología, muestra el ejemplo terminado del proyecto SGPM
+			y señala con un recuadro y una flecha la parte que justifica cada decisión.
+		</p>
+
+		<ul class="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-body text-iron">
+			<li>11 artefactos</li>
+			<li>14 archivos del SGI</li>
+			<li>Ejemplos descargables</li>
+			<li>100 % en español</li>
+		</ul>
+
+		<div class="mt-10 flex flex-wrap items-center gap-4">
+			<a
+				href="/documento-vision/"
+				class="rounded-buttons bg-ink px-4 py-2 text-body font-medium text-paper-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+			>
+				Comenzar por el Documento de Visión →
+			</a>
+			<a
+				href="#temario"
+				class="text-body font-medium text-ink no-underline underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+			>
+				Ver el temario
+			</a>
+		</div>
+	</section>
+
+	<section class="mx-auto mt-20 max-w-[900px]" aria-label="Ejemplo real del proyecto">
+		<Diagrama
+			titulo="Modelo de casos de uso del SGI"
+			archivo="/ejemplos-sgpm/caso-uso-sgi.puml"
+			descripcion="Cinco actores, doce casos de uso y un único punto de extensión, tomados de los UCS vigentes"
+		/>
+	</section>
+
+	<section class="mx-auto mt-20 max-w-[820px]">
+		<h2 class="font-matter text-heading-sm text-ink">Cómo funciona</h2>
+		<p class="mt-4 font-matter text-body-lg leading-body-lg text-iron">
+			Lee, compara con el proyecto real y llévate el artefacto que necesitas.
+		</p>
+		<ol class="mt-10 grid gap-8 border-t border-stone pt-8 md:grid-cols-3">
+			<li>
+				<span class="font-paper-mono text-caption text-graphite">01</span>
+				<h3 class="mt-2 font-matter text-subheading text-ink">Lee la metodología</h3>
+				<p class="mt-2 text-body leading-relaxed text-iron">
+					Cinco pasos por artefacto, con lo que no debes hacer y una frase que puedes usar como modelo.
+				</p>
+			</li>
+			<li>
+				<span class="font-paper-mono text-caption text-graphite">02</span>
+				<h3 class="mt-2 font-matter text-subheading text-ink">Mira el ejemplo real</h3>
+				<p class="mt-2 text-body leading-relaxed text-iron">
+					Diagramas renderizados y documentos del SGI con un recuadro sobre la parte importante.
+				</p>
+			</li>
+			<li>
+				<span class="font-paper-mono text-caption text-graphite">03</span>
+				<h3 class="mt-2 font-matter text-subheading text-ink">Descarga y adapta</h3>
+				<p class="mt-2 text-body leading-relaxed text-iron">
+					Cada ejemplo se ofrece íntegro, con su origen y la advertencia de que los datos son de forma.
+				</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="temario" class="mx-auto mt-20 max-w-[820px] scroll-mt-8">
+		<h2 class="font-matter text-heading-sm text-ink">Temario</h2>
+		<p class="mt-4 font-matter text-body-lg leading-body-lg text-iron">
+			Once artefactos en tres fases. Cada uno se publicó por separado, en el orden del recorrido.
+		</p>
+		<div class="mt-10 grid gap-12">
+			{
+				fases.map((fase, indiceFase) => (
+					<section>
+						<h3 class="font-matter text-subheading text-ink">
+							{String(indiceFase + 1).padStart(2, "0")} · {fase.titulo}
+						</h3>
+						<p class="mt-2 text-body text-iron">{fase.descripcion}</p>
+						<ol class="mt-6 divide-y divide-stone border-y border-stone">
+							{fase.ids.map((id) => {
+								const artefacto = recorrido.find((item) => item.id === id);
+								if (!artefacto) return null;
+								return (
+									<li class="flex flex-wrap items-baseline justify-between gap-2 py-4">
+										{publicados.has(id) ? (
+											<a
+												href={`/${id}/`}
+												class="font-matter text-body-lg text-ink no-underline underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+											>
+												{artefacto.titulo}
+											</a>
+										) : (
+											<span class="font-matter text-body-lg text-slate">{artefacto.titulo}</span>
+										)}
+										<span class="text-caption text-graphite">
+											{publicados.has(id) ? "ejemplo real · descargable" : "pendiente"}
+										</span>
+									</li>
+								);
+							})}
+						</ol>
+					</section>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="mx-auto mt-20 max-w-[820px]">
+		<h2 class="font-matter text-heading-sm text-ink">Preguntas frecuentes</h2>
+		<div class="mt-8 divide-y divide-stone border-y border-stone" aria-label="Preguntas frecuentes">
+			<details class="group py-5">
+				<summary class="cursor-pointer font-matter text-body-lg text-ink">
+					¿Los ejemplos son del proyecto SGI?
+				</summary>
+				<p class="mt-3 text-body leading-relaxed text-iron">
+					Sí. Los diagramas y documentos vienen de ../SGPM y se publican como copias íntegras. Los nombres y cifras sirven para mostrar la forma; no deben incorporarse a otro sistema sin una fuente.
+				</p>
+			</details>
+			<details class="group py-5">
+				<summary class="cursor-pointer font-matter text-body-lg text-ink">
+					¿Por qué hay una barra junto a un punto del índice?
+				</summary>
+				<p class="mt-3 text-body leading-relaxed text-iron">
+					Marca el apartado que estás leyendo. El índice se genera desde los encabezados reales de la página y se actualiza al desplazarse.
+				</p>
+			</details>
+			<details class="group py-5">
+				<summary class="cursor-pointer font-matter text-body-lg text-ink">
+					¿Necesito instalar algo para ver los diagramas?
+				</summary>
+				<p class="mt-3 text-body leading-relaxed text-iron">
+					No. Los archivos .puml se renderizan en el navegador. Si el servicio de render no responde, la página muestra un aviso y la metodología sigue legible.
+				</p>
+			</details>
+		</div>
+	</section>
+
+	<section class="mx-auto mt-20 max-w-[820px] border-t border-stone pt-12">
+		<h2 class="font-matter text-heading-sm text-ink">Empieza por el principio</h2>
+		<p class="mt-4 max-w-[56ch] font-matter text-body-lg leading-body-lg text-iron">
+			El Documento de Visión se lee en pocos minutos y termina con el ejemplo real del SGI v2.2.
+		</p>
+		<a
+			href="/documento-vision/"
+			class="mt-8 inline-block rounded-buttons bg-ink px-4 py-2 text-body font-medium text-paper-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+		>
+			Comenzar primera lección →
+		</a>
+	</section>
+</BaseLayout>

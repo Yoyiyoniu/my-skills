@@ -1,0 +1,30 @@
+---
+interface Props {
+	archivo: string;
+	nombre: string;
+	origen: string;
+	fuente?: string;
+	aviso?: string;
+}
+
+const { archivo, nombre, origen, fuente, aviso } = Astro.props;
+---
+
+<aside
+	class="my-6 flex flex-wrap items-start justify-between gap-6 rounded-cards border border-stone bg-paper-white p-8"
+>
+	<div class="max-w-[46ch]">
+		<p class="text-caption text-iron">{origen}</p>
+		<p class="mt-2 font-matter text-body-lg text-ink">{nombre}</p>
+		{fuente && <p class="mt-2 text-body text-slate">{fuente}</p>}
+		{aviso && <p class="mt-2 text-body text-iron">{aviso}</p>}
+	</div>
+	<a
+		href={archivo}
+		download
+		aria-label={`Descargar ${nombre} (${archivo.split("/").pop()})`}
+		class="rounded-buttons bg-ink px-4 py-2 text-body font-medium text-paper-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+	>
+		Descargar ejemplo
+	</a>
+</aside>

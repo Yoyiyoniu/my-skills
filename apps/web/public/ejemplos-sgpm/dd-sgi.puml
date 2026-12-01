@@ -1,0 +1,88 @@
+@startuml
+title DD Sistema de Gestión de Inmuebles
+' Sistema de Gestión de Inmuebles: Aplicación web y móvil de Inmobiliaria Moach & Mohamad Management que centraliza inmuebles, arrendamientos, contratos, pagos, recibos, incidencias, reparaciones y citas.
+!pragma layout smetana
+skinparam ranksep 90
+skinparam nodesep 20
+skinparam fontSize 10
+skinparam shadowing false
+skinparam linetype ortho
+
+node "Servidor de aplicaciones" as Servidordeaplicaciones <<processor>> {
+  ' Servidor de aplicaciones: Ejecuta el SGI y mantiene activas las consultas y los pagos incluso en modo degradado (99.50% de disponibilidad).
+  ' SGI - aplicación web: Interfaz adaptable desde computadoras y dispositivos móviles.
+  artifact "SGI - aplicación web" as SGIaplicacionweb <<artifact>>
+  artifact "SGI - aplicación móvil" as SGIaplicacionmovil <<artifact>>
+  artifact "API del SGI" as APIdelSGI <<artifact>>
+  ' Servicio de notificaciones: Avisos por correo y notificaciones push al Administrador.
+  artifact "Servicio de notificaciones" as Serviciodenotificaciones <<artifact>>
+  ' Gestión de inmuebles: Catálogo, administración y consulta de inmuebles.
+  component "Gestión de inmuebles" as Gestiondeinmuebles <<component>> {
+    ' iConsultaInmuebles: Consulta del catálogo por web y móvil.
+    port "iConsultaInmuebles" as iConsultaInmuebles
+  }
+  ' Gestión de contratos: Elaboración, firma y consulta de contratos.
+  component "Gestión de contratos" as Gestiondecontratos <<component>>
+  ' Pagos y cobros: Pago de renta, recibos y seguimiento de cobros.
+  component "Pagos y cobros" as Pagosycobros <<component>>
+  ' Notificaciones: Recordatorios de pago y avisos al Administrador.
+  component "Notificaciones" as Notificaciones <<component>>
+}
+
+node "Servidor de bases de datos" as Servidordebasesdedatos <<processor>> {
+  ' Servidor de bases de datos: Guarda las trece bases con nombre que el registro de preguntas asignó a las entidades del SGI.
+  artifact "BDInmuebles" as BDInmuebles <<artifact>>
+  artifact "BDUsuarios" as BDUsuarios <<artifact>>
+  artifact "BDContratos" as BDContratos <<artifact>>
+  artifact "BDPlantillasDeContrato" as BDPlantillasDeContrato <<artifact>>
+  artifact "BDIncidencias" as BDIncidencias <<artifact>>
+  artifact "BDReparaciones" as BDReparaciones <<artifact>>
+  artifact "BDHorarios" as BDHorarios <<artifact>>
+  artifact "BDNotificaciones" as BDNotificaciones <<artifact>>
+  artifact "BDCobros" as BDCobros <<artifact>>
+  artifact "BDPagos" as BDPagos <<artifact>>
+  artifact "BDRecibos" as BDRecibos <<artifact>>
+  artifact "BDCitas" as BDCitas <<artifact>>
+  artifact "BDEvidencias" as BDEvidencias <<artifact>>
+}
+
+node "Computadora del usuario" as Computadoradelusuario <<processor>> {
+  ' Computadora del usuario: Administradores y Encargada de contratos consultan y administran la información desde el navegador.
+  artifact "Navegador web del SGI" as NavegadorwebdelSGI <<artifact>>
+}
+
+node "Dispositivo móvil del usuario" as Dispositivomovildelusuario <<processor>> {
+  ' Dispositivo móvil del usuario: El Arrendatario consulta contratos, recibos y pagos; el Administrador recibe notificaciones push.
+  artifact "Cliente móvil del SGI" as ClientemovildelSGI <<artifact>>
+}
+
+node "Stripe, pasarela de pago" as Stripepasareladepago <<processor>> {
+  ' Stripe, pasarela de pago: Servicio externo que procesa el pago de renta en MXN o USD con tarjeta o SPEI.
+  component "Pasarela de pago" as Pasareladepago <<component>> {
+    ' iProcesadorPagos: Interfaz de cobro de la pasarela.
+    port "iProcesadorPagos" as iProcesadorPagos
+  }
+}
+
+node "Servicio de firma digital" as Serviciodefirmadigital <<processor>> {
+  ' Servicio de firma digital: Servicio externo de autenticación legal para la firma digital de contratos.
+  component "Firma electrónica de contratos" as Firmaelectronicadecontratos <<component>> {
+    ' iFirmaContrato: Interfaz de firma de contratos.
+    port "iFirmaContrato" as iFirmaContrato
+  }
+}
+
+node "Servicio de correo" as Serviciodecorreo <<processor>> {
+  ' Servicio de correo: Correo electrónico empresarial del que dependen los avisos del SGI.
+  component "Avisos por correo electrónico" as Avisosporcorreoelectronico <<component>> {
+    ' iAvisos: Interfaz de envío de avisos.
+    port "iAvisos" as iAvisos
+  }
+}
+Computadoradelusuario -- Servidordeaplicaciones : HTTPS/TLS
+Dispositivomovildelusuario -- Servidordeaplicaciones : HTTPS/TLS
+Servidordeaplicaciones -- Servidordebasesdedatos : TCP/IP
+Pagosycobros ..> iProcesadorPagos : HTTPS pago
+Gestiondecontratos ..> iFirmaContrato : HTTPS firma
+Notificaciones ..> iAvisos : SMTP/TLS avisos
+@enduml

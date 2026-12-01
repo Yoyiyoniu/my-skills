@@ -1,0 +1,67 @@
+@startuml DS01_Administrar_Inmuebles
+title SGP - Administrar Inmuebles
+hide footbox
+autonumber
+actor Administrador
+boundary "Pantalla Inmuebles" as UI
+control "Control Inmuebles" as CTRL
+database "BD Inmuebles" as BD
+
+Administrador -> UI : Ingresar a sección de inmuebles
+UI -> CTRL : obtenerInmuebles()
+CTRL -> BD : consultar inmuebles
+BD --> CTRL : lista de inmuebles
+CTRL --> UI : lista de inmuebles
+UI --> Administrador : Mostrar listado y opciones
+
+alt Registrar propiedad
+  Administrador -> UI : Seleccionar "Agregar propiedad"
+  UI --> Administrador : Mostrar formulario de registro
+  Administrador -> UI : Ingresar información del inmueble
+  UI -> CTRL : validarDatos(inmueble)
+  alt Datos incompletos o inválidos
+    CTRL --> UI : errores de validación
+    UI --> Administrador : Indicar datos a corregir
+  else Datos válidos
+    CTRL --> UI : datos válidos
+    Administrador -> UI : Confirmar registro
+    UI -> CTRL : registrarInmueble(inmueble)
+    CTRL -> BD : insertar inmueble
+    BD --> CTRL : OK
+    CTRL --> UI : registro exitoso
+    UI --> Administrador : "Propiedad registrada correctamente"
+  end
+else Consultar propiedad
+  Administrador -> UI : Seleccionar propiedad del listado
+  UI -> CTRL : obtenerInmueble(id)
+  CTRL -> BD : consultar inmueble
+  BD --> CTRL : datos del inmueble
+  CTRL --> UI : datos del inmueble
+  UI --> Administrador : Mostrar información de la propiedad
+else Modificar propiedad
+  Administrador -> UI : Seleccionar propiedad y "Modificar"
+  UI -> CTRL : obtenerInmueble(id)
+  CTRL -> BD : consultar inmueble
+  BD --> CTRL : datos actuales
+  CTRL --> UI : datos actuales
+  UI --> Administrador : Mostrar información actual
+  Administrador -> UI : Realizar cambios
+  UI -> CTRL : validarDatos(cambios)
+  CTRL --> UI : datos válidos
+  Administrador -> UI : Confirmar modificación
+  UI -> CTRL : actualizarInmueble(id, cambios)
+  CTRL -> BD : actualizar inmueble
+  BD --> CTRL : OK
+  CTRL --> UI : actualización exitosa
+  UI --> Administrador : "Propiedad actualizada correctamente"
+else Eliminar propiedad
+  Administrador -> UI : Seleccionar propiedad y "Eliminar"
+  UI --> Administrador : Solicitar confirmación
+  Administrador -> UI : Confirmar eliminación
+  UI -> CTRL : eliminarInmueble(id)
+  CTRL -> BD : eliminar inmueble
+  BD --> CTRL : OK
+  CTRL --> UI : eliminación exitosa
+  UI --> Administrador : "Propiedad eliminada correctamente"
+end
+@enduml

@@ -1,0 +1,102 @@
+@startuml
+title Clases dominio (corregido)
+hide circle
+
+class Usuario {
+  - nombre
+  - correo
+  - telefono
+  - rol
+  + registrar()
+  + consultar()
+  + actualizar()
+  + desactivar()
+}
+
+class Propiedad {
+  - disponibilidad
+  - publicado
+  - descripcion
+  - imagenes
+  + registrar()
+  + consultar()
+  + actualizar()
+  + eliminar()
+}
+
+class Contrato {
+  - idArrendamiento
+  - archivoPdf
+  - estado
+  - fechaFirma
+  + firmar()
+  + mantener()
+  + consultar()
+  + cargarPdf()
+}
+
+class Renta {
+  - monto
+  - fechaVencimiento
+  - estado
+  + enviarRecordatorio()
+}
+
+class Pago {
+  - monto
+  - metodoPago
+  - fechaPago
+  + realizarPago()
+  + darSeguimiento()
+}
+
+class Recibo {
+  - folio
+  - fechaEmision
+  - monto
+}
+
+class Cita {
+  - nombreCompleto
+  - correo
+  - telefono
+  - dia
+  - hora
+  + solicitar()
+  + eliminar()
+}
+
+class Incidencia {
+  - asunto
+  - prioridad
+  - estado
+  - fotos
+  - notas
+  - fechaAtencion
+  + registrar()
+  + consultar()
+  + atender()
+  + asignarPrioridad()
+  + actualizarEstado()
+}
+
+class ProgramacionDeReparacion {
+  - fecha
+  - hora
+  - responsable
+  - estado
+  + programar()
+  + consultar()
+  + modificar()
+  + cancelar()
+}
+
+Usuario "1" -- "0..*" Contrato
+Propiedad "1" -- "0..*" Contrato : corresponde a
+Propiedad "1" -- "0..*" Cita : tiene
+Propiedad "1" -- "0..*" Incidencia : reporta a
+Contrato "1" -- "0..*" Renta : genera
+Renta "1" -- "0..1" Pago : se paga con
+Pago "1" -- "1" Recibo : genera
+Incidencia "1" -- "0..*" ProgramacionDeReparacion : origina
+@enduml

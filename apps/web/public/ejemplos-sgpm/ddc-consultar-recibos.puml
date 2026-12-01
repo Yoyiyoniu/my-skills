@@ -1,0 +1,30 @@
+@startuml
+title DDC Consultar recibos
+hide circle
+
+class "Pantalla Recibos" as PantallaRecibos <<boundary>> {
+}
+class "Control Recibos" as ControlRecibos <<control>> {
+  + obtenerRecibos(idDeArrendatario)
+  + obtenerRecibo(id)
+  + obtenerRecibosRegistrados()
+}
+class "BD Recibos" as BDRecibos <<database>> {
+  + consultarRecibosDelArrendatario(idDeArrendatario)
+  + consultarRecibo(id)
+  + consultarRecibosRegistrados()
+}
+class "Recibo" as Recibo <<entity>> {
+  montoPagado : Dinero
+  fechaDePago : Fecha
+  nombreDeQuienPago : Texto
+  nombreDeQuienRecibio : Texto
+  + consultarRecibo(id)
+  + consultarRecibosDelArrendatario(idDeArrendatario)
+  + consultarRecibosRegistrados()
+}
+
+PantallaRecibos "1" -- "1" ControlRecibos
+ControlRecibos "1" -- "1" BDRecibos
+ControlRecibos "1" -- "0..*" Recibo
+@enduml

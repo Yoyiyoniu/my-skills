@@ -1,1 +1,43 @@
 @import "tailwindcss";
+
+@theme {
+	--color-bone-canvas: #efefe4;
+	--color-paper-white: #fcfcf9;
+	--color-bright-card: #ffffff;
+	--color-mist: #f3f3f4;
+	--color-ash-gray: #e3e3e3;
+	--color-stone: #d7d7d6;
+	--color-smoke: #c1c1c0;
+	--color-pewter: #a8a8a8;
+	--color-graphite: #909090;
+	--color-slate: #83837e;
+	--color-iron: #666666;
+	--color-lava: #434341;
+	--color-carbon: #222222;
+	--color-ink: #181818;
+	--color-studio-blue: #5d8cd7;
+
+	--font-matter: "Manrope", ui-sans-serif, system-ui, sans-serif;
+	--font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+	--font-paper-mono: "JetBrains Mono", ui-monospace, monospace;
+
+	--text-caption: 11px;
+	--text-body: 14px;
+	--text-body-lg: 18px;
+	--text-subheading: 24px;
+	--text-heading-sm: 36px;
+	--text-heading: 48px;
+	--text-display: 64px;
+
+	--leading-body-lg: 1.75;
+	--leading-display: 1;
+	--tracking-display: -0.02em;
+	--tracking-body-lg: -0.01em;
+
+	--radius-buttons: 4px;
+	--radius-cards: 8px;
+	--radius-heropanels: 20px;
+
+	--shadow-md: rgba(0, 0, 0, 0.12) 0px 4px 10px 0px,
+		rgba(0, 0, 0, 0.12) 0px 2px 4px -1px, rgba(0, 0, 0, 0.12) 0px 0px 4px -1px;
+}
