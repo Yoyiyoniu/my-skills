@@ -9,7 +9,7 @@ Carga este archivo antes de escribir. Los niveles de control significan:
 ```text
 NO dejes el diagrama sin nodos.
 NO uses un extremo de conector que no sea un nodo declarado.
-NO pongas un nodo sin decir si es procesador o dispositivo.
+NO pongas un nodo sin decir si es procesador, dispositivo o nodo.
 NO inventes la clasificación: confirma con el usuario si el nodo ejecuta software del sistema o software de control propio.
 NO dejes un conector sin protocolo o tipo de conexión.
 NO pongas un artefacto fuera del nodo que lo ejecuta.
@@ -29,7 +29,7 @@ NO llames al archivo "Deployment" ni omitas el prefijo DD.
 |---|---|---|
 | Diagrama sin nodos | Error | D1 |
 | Extremo de conector sin nodo declarado | Error | D1 |
-| Nodo sin estereotipo processor o device | Error | D2 |
+| Nodo sin estereotipo processor, device o node | Error | D2 |
 | Clasificación inventada | Manual | D3, D4 |
 | Conector sin protocolo | Error | D5 |
 | Artefacto sin nodo declarado | Error | D6 |
@@ -41,7 +41,7 @@ NO llames al archivo "Deployment" ni omitas el prefijo DD.
 | Nodo sin artefactos que le correspondan | Manual | D9 |
 | Nodo sin relaciones cuando el sistema las tiene | Manual | D10 |
 | Nombre de archivo sin DD o sin matrícula inicial | Manual | D11 |
-| Nodo sin `<<processor>>` o `<<device>>` en el `.puml` | Error | D12 |
+| Nodo sin `<<processor>>`, `<<device>>` o `<<node>>` en el `.puml` | Error | D12 |
 | Artefacto fuera del bloque del nodo en el `.puml` | Error | D13 |
 | Conector sin `: <protocolo>` en el `.puml` | Error | D14 |
 | Parámetros de calidad tratados como error | Manual | D15 |

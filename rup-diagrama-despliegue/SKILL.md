@@ -1,6 +1,6 @@
 ---
 name: rup-diagrama-despliegue
-description: Crea el diagrama de despliegue de la práctica 11 de Requerimientos y Diseño de Software en PlantUML (.puml) dentro de docs/diagrama-despliegue/, con nodos procesador o dispositivo, artefactos anidados y conectores etiquetados con el protocolo. Lo valida con scripts de Python sin instalar nada. Usar cuando el usuario pida un diagrama de despliegue, la topología física del sistema, nodos y artefactos, o revisar uno en .puml, aunque no diga la palabra "deployment".
+description: Crea el diagrama de despliegue de la práctica 11 de Requerimientos y Diseño de Software en PlantUML (.puml) dentro de docs/diagrama-despliegue/, con nodos procesador, dispositivo o nodo, artefactos anidados y conectores etiquetados con el protocolo. Lo valida con scripts de Python sin instalar nada. Usar cuando el usuario pida un diagrama de despliegue, la topología física del sistema, nodos y artefactos, o revisar uno en .puml, aunque no diga la palabra "deployment".
 ---
 
 # Diagrama de despliegue
@@ -19,7 +19,7 @@ Lee estos archivos en este orden:
 ## Reglas que no se negocian
 
 - **Nada se inventa.** Los nodos, artefactos y conectores salen del usuario o de sus documentos. Lo que falte se escribe como `[PENDIENTE: qué falta]`.
-- **La clasificación la aprueba el usuario.** Un nodo es procesador si ejecuta software escrito para iniciar el sistema, y dispositivo si solo controla su propia funcionalidad. Presenta la clasificación antes de generar.
+- **La clasificación la aprueba el usuario.** Un nodo es procesador si ejecuta software escrito para iniciar el sistema, y dispositivo si solo controla su propia funcionalidad. Si el usuario no quiere esa distinción, el nodo es `nodo` (`<<node>>`). Presenta la clasificación antes de generar.
 - **Cada conector lleva protocolo** o tipo de conexión. Un conector sin etiqueta impide la generación.
 - **Todo artefacto vive dentro de un nodo.** Un artefacto sin nodo impide la generación.
 - **Cada pregunta y su respuesta se guardan** en `preguntas-respuestas.md`, en la sección `DD <Sistema>`. Esas respuestas mandan y no se vuelven a preguntar.
@@ -30,7 +30,7 @@ Lee estos archivos en este orden:
 
 Cada vez que el usuario responda, guarda la pregunta y su respuesta textual antes de seguir.
 
-1. **Reúne la topología.** Pregunta qué nodos tiene el sistema y qué software ejecuta cada uno para clasificarlos como procesador o dispositivo.
+1. **Reúne la topología.** Pregunta qué nodos tiene el sistema y qué software ejecuta cada uno para clasificarlos como procesador, dispositivo o nodo.
 2. **Identifica artefactos** y asígnelos al nodo que los ejecuta. Si el dato no viene de una fuente, márcalo como pendiente.
 3. **Define los conectores** entre nodos y pregunta el protocolo o tipo de conexión de cada uno. Si un componente ofrece una interfaz, declárala en `puertos` y únela con `enlaces` desde quien la usa; son líneas punteadas, no conectores de red.
 4. **Escribe el JSON** fuera de la carpeta de salida, con `assets/ejemplo.json` como modelo. Incluye `fuentes` para que se sepa de dónde salen los nodos. Si el sistema tiene muchos elementos, usa `vista: "general"` para la topología y `vista: "componentes"` para las interfaces: son dos `.puml` complementarios y evita que las líneas se crucen.

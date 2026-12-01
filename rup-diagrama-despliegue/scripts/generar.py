@@ -9,7 +9,7 @@ from rup_comun import diagramas, puml, validar_puml  # noqa: E402
 from rup_comun.entrada import Opcional  # noqa: E402
 from rup_comun.lint import AVISA, Campo, Hallazgo  # noqa: E402
 
-TIPOS = {"procesador": "processor", "dispositivo": "device"}
+TIPOS = {"procesador": "processor", "dispositivo": "device", "nodo": "node"}
 
 VISTA_COMPLETA = "completa"
 VISTA_GENERAL = "general"
@@ -43,7 +43,7 @@ def validar(datos):
         errores.append(f"El nodo «{nombre}» está repetido")
     for n in nodos:
         if n["tipo"] not in TIPOS:
-            errores.append(f"Nodo «{n['nombre']}»: el tipo «{n['tipo']}» no es procesador ni dispositivo (D2)")
+            errores.append(f"Nodo «{n['nombre']}»: el tipo «{n['tipo']}» no es procesador, dispositivo ni nodo (D2)")
         vistos = set()
         for clave, elemento in (("artefactos", "artefacto"), ("componentes", "componente")):
             for item in n.get(clave, []):
