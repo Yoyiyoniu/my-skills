@@ -32,6 +32,7 @@ NO pidas instalar nada: Java, Graphviz, PlantUML ni imágenes. Todo con python3.
 | Estereotipo en el DDS | Error | D13 |
 | Más de una base de datos | Error | P7-BD-UNICA |
 | Base de datos que no va al final | Error | P7-BD-ULTIMA |
+| Participantes fuera de la jerarquía (actores y sistemas externos, GUI, control, entidades, BD) | Error | P7-ORDEN |
 | Mensaje del análisis que falta en el diseño | Error | D6 |
 | Firma con un actor | Error | M2, M6 |
 | Prosa entre objetos o a la base | Error | DD1 |

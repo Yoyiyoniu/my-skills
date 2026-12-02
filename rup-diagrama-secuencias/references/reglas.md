@@ -15,7 +15,7 @@ Los diagramas deben basarse en los flujos documentados en la especificación del
 | ID | Regla | Fuente |
 |---|---|---|
 | S1 | El diagrama del caso tiene todo: el flujo básico y cada subflujo del UCS tras un separador `== Subflujo ==`. Cada subflujo tiene además su propio diagrama. Sin subflujos, un solo diagrama con los flujos en fragmentos `alt`, `opt` o `loop`. | R1; P7 p. 5; decisión del usuario |
-| S2 | El actor que inicia va primero, a la izquierda; los subordinados a la derecha, y la base de datos al final. | P7 p. 2, literal; decisión del usuario |
+| S2 | De izquierda a derecha: monitos (el actor que inicia, los demás actores y los sistemas externos), GUI, control, entidades y la base de datos al final. El generador impone este orden y el validador lo exige (P7-ORDEN). | P7 p. 2; decisión del usuario, 2026-12-01 |
 | S3 | Entidad: objetos que guardan información. | P7 p. 3, literal |
 | S4 | Límite: la interfaz con el mundo externo. Sabe qué mostrar, no de dónde sale el dato. | P7 pp. 3 y 7, literal |
 | S5 | Control: la lógica del caso de uso. | P7 p. 4, literal |
@@ -76,7 +76,7 @@ Ejemplo: `CTRL -> BD : insertar inmueble` y `BD --> CTRL : OK`.
 - `proyecto.siglas`: opcional. El título es `<siglas> - <Caso de uso>`.
 - `contenido.caso_de_uso`: nombre del caso de uso.
 - `contenido.numero`: opcional. `@startuml DS<NN>_<Caso_de_uso>`.
-- `contenido.participantes`: `{ "nombre", "tipo", "objeto" }`, en orden de izquierda a derecha, con la base de datos al final. `tipo` es `actor`, `boundary`, `control`, `entity`, `basedatos` o `externo`. Solo hay una `basedatos`, sin `guarda`. `objeto` es opcional y produce `objeto : Clase`.
+- `contenido.participantes`: `{ "nombre", "tipo", "objeto" }`, en cualquier orden: el generador los declara según S2 y conserva el orden del JSON dentro de cada grupo. `tipo` es `actor`, `boundary`, `control`, `entity`, `basedatos` o `externo`. Solo hay una `basedatos`, sin `guarda`. `objeto` es opcional y produce `objeto : Clase`.
 - `contenido.subflujos`: `{ "nombre", "flujo", "mensajes" }`. El flujo básico lleva `flujo: principal` y un `ref` a cada subflujo; cada subflujo del UCS va en su propio elemento. Con un solo subflujo genera `DS <Caso de uso>.puml`. Con varios genera `DS <Caso de uso>.puml` (todo el caso, con separadores) y `DS <Caso de uso> - <Subflujo>.puml` por subflujo.
 - Referencia a subflujo, dentro de `mensajes`: `{ "ref": "<nombre del subflujo>", "sobre": [los participantes que cubre] }`. Ordena los subflujos en el diagrama del caso. El subflujo debe existir en `contenido.subflujos`.
 - Fragmento, dentro de `mensajes`: `{ "fragmento": "alt"|"opt"|"loop", "ramas": [{ "condicion", "flujo", "mensajes" }] }`. Se anidan.

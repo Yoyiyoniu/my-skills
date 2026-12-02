@@ -31,7 +31,7 @@ NO escribas a mano las operaciones del DC: salen de los mensajes.
 |---|---|---|
 | `participant`, `collections` o `queue` | Error | S3 |
 | Pantalla o control mal nombrados | Error | S9 |
-| Actor que no va primero | Error | S2 |
+| Participantes fuera de la jerarquía (actores, GUI, control, entidades, BD) | Error | S2 |
 | Comunicación no permitida | Error | S6, S7, S8, Bases de datos |
 | Participante sin declarar | Error | Contrato |
 | Rama sin condición o fragmento inválido | Error | Fragmentos |

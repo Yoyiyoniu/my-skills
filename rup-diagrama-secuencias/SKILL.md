@@ -24,7 +24,7 @@ Lee estos archivos, en este orden:
 - **El modelo es `assets/referencia.puml`.** Es el código de referencia de la profesora: todo diagrama de secuencia sigue esa forma.
 - **Cada pregunta y respuesta se guarda** en `preguntas-respuestas.md`, con la sección `## DS <Caso de uso>`. Sus respuestas prevalecen y no se vuelven a preguntar.
 - **Ningún flujo queda fuera.** Cada flujo alterno del UCS es una rama; si falta uno, la versión final no se genera.
-- **Una sola base de datos para todo el sistema.** Su nombre sale de una respuesta del usuario, una vez, y se registra en `## Bases de datos`. Se dibuja al final de cada diagrama. `BaseDeDatos`, `BD` y otros nombres genéricos no generan.
+- **Una sola base de datos para todo el sistema.** Su nombre sale de una respuesta del usuario, una vez, y se registra en `## Bases de datos`. Se dibuja al final de cada diagrama. Los participantes van en este orden: actores y sistemas externos, GUI, control, entidades y base de datos. `BaseDeDatos`, `BD` y otros nombres genéricos no generan.
 - **Los subflujos no son alternos.** Las operaciones que terminan bien (Registrar, Consultar, Modificar…) son subflujos del UCS, cada uno en su diagrama. Solo los fallos son ramas `alt`.
 - **El usuario no instala nada para generar el `.puml`.** Todo funciona con `python3`. Las imágenes sí necesitan PlantUML; ver «Imágenes».
 

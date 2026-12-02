@@ -3,12 +3,12 @@ title SB - DDS Prestar libros
 hide footbox
 autonumber
 actor Bibliotecario
+actor "Sistema de Inscripción" as SistemadeInscripcion
 boundary "Pantalla Préstamos" as UI
 control "Control Préstamos" as CTRL
 entity "Prestamo" as Prestamo
 entity "Libro" as Libro
 entity "Usuario" as Usuario
-actor "Sistema de Inscripción" as SistemadeInscripcion
 database "BD Prestamos" as BD
 
 Bibliotecario -> UI : Ingresar a préstamos

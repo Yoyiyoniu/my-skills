@@ -26,8 +26,8 @@ Lee estos archivos, en este orden:
 - **Entre objetos, firma Java; con un actor y en las respuestas, prosa.** `registrarPrestamo(usuario, libros)`, nunca `registrar_prestamo()` ni «registrar préstamo» entre objetos.
 - **Cada llamada recibida es un método.** Si una clase recibe una firma en el `DDS`, la declara en el `DDC`; la versión final no se genera si falta (DD4).
 - **Cada pregunta y respuesta se guarda** en `preguntas-respuestas.md`, con la sección `## DDS <Caso de uso>`.
-- **El Modelo existe en los dos diagramas.** Cada entidad del dominio que el caso de uso manipula se declara como `entity` en el `DDS` y como clase `<<entity>>` en el `DDC`, con atributos y relaciones del modelo. El `DDS` no lleva estereotipos: el `DDC` sí. La base de datos única va al final del `DDS` y es la clase `<<database>>` del `DDC`.
-- **Sin estereotipos en el DDS.** Ni `<<entity>>` ni `<<sistema>>`. Un actor externo no lleva estereotipo: se reconoce porque va después del control y nunca habla con la pantalla. El validador informa DD-ESTEREOTIPO.
+- **El Modelo existe en los dos diagramas.** Cada entidad del dominio que el caso de uso manipula se declara como `entity` en el `DDS` y como clase `<<entity>>` en el `DDC`, con atributos y relaciones del modelo. El `DDS` no lleva estereotipos: el `DDC` sí. La base de datos única va al final del `DDS` y es la clase `<<database>>` del `DDC`. El `DDS` declara los participantes en este orden: actores y sistemas externos, GUI, control, entidades y base de datos.
+- **Sin estereotipos en el DDS.** Ni `<<entity>>` ni `<<sistema>>`. Un actor externo no lleva estereotipo: se reconoce porque va entre los actores, antes de la GUI, y nunca habla con la pantalla. El validador informa DD-ESTEREOTIPO.
 - **Falta una entidad, no hay versión final.** El validador informa DD7 con línea, regla y motivo; solo se permite un borrador.
 - **El usuario no instala nada.** Todo funciona con `python3`. No pidas Java, Graphviz, PlantUML ni imágenes.
 

@@ -50,6 +50,6 @@ Fragmentos, ramas y flujos no cambian. Los participantes del análisis se conser
   - `"atributos"`: opcional. `{ "nombre", "tipo", "multiplicidad" }`. `tipo` es obligatorio salvo que sea `[PENDIENTE: tipo de X]`; `multiplicidad` es opcional.
 - `fuentes.caso_de_uso` y `fuentes.dominio`: igual que en el análisis, para los cruces.
 - `matricula`: opcional. Cambia los nombres de archivo a `Matrícula-DDS/DDC`.
-- `contenido.participantes` y `ref`: igual que en el análisis. La base es única, va al final y no lleva `guarda`.
+- `contenido.participantes` y `ref`: igual que en el análisis, con el mismo orden S2: actores y sistemas externos, GUI, control, entidades y base de datos. La base es única, va al final y no lleva `guarda`.
 
 El `DDC` muestra cada clase como `class "Nombre del participante" as Id <<estereotipo>>`, con sus métodos y atributos dentro, y las mismas `relaciones` que el análisis.
