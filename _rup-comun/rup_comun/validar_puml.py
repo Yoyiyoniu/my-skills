@@ -18,6 +18,8 @@ DESPLIEGUE = "despliegue"
 DISENO_SEC = "diseno-secuencia"
 DISENO_CLASES = "diseno-clases"
 
+# Orden de izquierda a derecha en DS y DDS: monitos (actores y sistemas externos), GUI, control, entidades, BD.
+JERARQUIA = {"actor": 0, "externo": 0, "boundary": 1, "control": 2, "entity": 3, "basedatos": 4}
 PERMITIDOS = {
     "actor": {"boundary"},
     "boundary": {"actor", "control", "boundary"},
@@ -169,6 +171,11 @@ def _revisar_participante(numero, m, participantes):
     if not participantes and tipo != "actor":
         problemas.append(Problema(numero, "P7-ORDEN", f"«{visible}» va primero: el actor que inicia debe ir a la izquierda",
                                   ERROR))
+    anterior = next(reversed(participantes.items()), None)
+    if (anterior and anterior[1] in JERARQUIA and anterior[1] != "basedatos" and tipo in JERARQUIA
+            and JERARQUIA[tipo] < JERARQUIA[anterior[1]]):
+        problemas.append(Problema(numero, "P7-ORDEN", f"«{visible}» va después de «{anterior[0]}»: el orden es actores, GUI, "
+                                  "control, entidades y base de datos", ERROR))
     participantes[_limpiar(ident)] = tipo
     return problemas
 

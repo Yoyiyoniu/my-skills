@@ -414,8 +414,8 @@ def _secuencia(datos, subflujo, unico):
     por_nombre = {p["nombre"]: p for p in c["participantes"]}
     lineas = _encabezado(datos, subflujo, unico)
     iniciador = mensajes[0]["de"] if mensajes else None
-    # El actor que inicia va primero y la base al final: sorted es estable y False < True
-    lineas += [_declaracion(p, ids[p["nombre"]]) for p in sorted(c["participantes"], key=lambda p: (p["nombre"] != iniciador, p["tipo"] == BASE_DE_DATOS))
+    # Orden por JERARQUIA; dentro de cada grupo, el que inicia primero (sorted es estable y False < True)
+    lineas += [_declaracion(p, ids[p["nombre"]]) for p in sorted(c["participantes"], key=lambda p: (validar_puml.JERARQUIA[p["tipo"]], p["nombre"] != iniciador))
                if p["nombre"] in usados and not creados.get(p["nombre"])]
     lineas.append("")
     lineas += _escribir(subflujo["mensajes"], ids, por_nombre, tipos, creados, 0)

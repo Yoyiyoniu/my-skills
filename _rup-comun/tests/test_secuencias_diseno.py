@@ -136,8 +136,8 @@ def test_dd5_metodo_sin_llamadas():
 
 def test_externo_no_exige_metodo():
     ds = DS.replace(
-        'database "BD Préstamos" as BD\n',
-        'actor "Sistema de Inscripción" as EXT\ndatabase "BD Préstamos" as BD\n',
+        "actor Bibliotecario\n",
+        'actor Bibliotecario\nactor "Sistema de Inscripción" as EXT\n',
     ).replace("CTRL -> BD : consultarPrestamos()", "CTRL -> EXT : consultarPrestamos()")
     assert not any(p.regla == "DD4" for p in v.coherencia_diseno(ds, DC))
     assert v.errores(v.analizar(ds, v.DISENO_SEC)) == []
@@ -214,6 +214,12 @@ def test_dds_sin_estereotipos_y_base_al_final(dis, d_dis):
     declaraciones = [l for l in dds if l.split(" ")[0] in ("actor", "boundary", "control", "entity", "database")]
     assert not any("<<" in l for l in declaraciones)
     assert declaraciones[-1].startswith("database ")
+
+
+def test_dds_jerarquia_de_participantes(dis, d_dis):
+    tipos = [l.split(" ")[0] for l in dis.construir(d_dis)[0].texto.splitlines() if l.split(" ")[0] in
+             ("actor", "boundary", "control", "entity", "database")]
+    assert tipos == ["actor", "actor", "boundary", "control", "entity", "entity", "entity", "database"]
 
 
 def test_puml_generado_valida(dis, d_dis, tmp_path):

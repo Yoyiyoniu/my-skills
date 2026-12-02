@@ -118,7 +118,7 @@ def test_n14_atributo_repetido():
 
 # Realización de casos de uso
 
-SEC = "@startuml\nactor A\nboundary GUIx\ncontrol Controlx\nentity E\nactor S <<sistema>>\n{}\n@enduml\n"
+SEC = "@startuml\nactor A\nactor S <<sistema>>\nboundary GUIx\ncontrol Controlx\nentity E\n{}\n@enduml\n"
 
 
 def sec(*mensajes):
@@ -330,8 +330,8 @@ def test_reglas_con_control_estan_en_el_validador():
 
 # Forma de la referencia
 
-REF = ('@startuml\nactor A\nboundary "Pantalla Inmuebles" as UI\ncontrol "Control Inmuebles" as CTRL\n'
-       'actor S <<sistema>>\ndatabase "BD Inmuebles" as BD\n{}\n@enduml\n')
+REF = ('@startuml\nactor A\nactor S <<sistema>>\nboundary "Pantalla Inmuebles" as UI\ncontrol "Control Inmuebles" as CTRL\n'
+       'database "BD Inmuebles" as BD\n{}\n@enduml\n')
 
 
 def ref(*mensajes):

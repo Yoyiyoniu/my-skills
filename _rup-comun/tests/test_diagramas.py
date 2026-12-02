@@ -60,7 +60,7 @@ def reglas(texto, tipo=None):
     return {(p.regla, p.nivel) for p in v.analizar(texto, tipo)}
 
 
-SEC = "@startuml\nactor A\nboundary GUIx\ncontrol Controlx\nentity E\nactor S <<sistema>>\n{}\n@enduml\n"
+SEC = "@startuml\nactor A\nactor S <<sistema>>\nboundary GUIx\ncontrol Controlx\nentity E\n{}\n@enduml\n"
 
 
 # Base común
@@ -367,6 +367,12 @@ def test_base_al_final(sec, d_sec):
     assert declaraciones[-1] == 'database "BD Prestamos" as BD'
 
 
+def test_jerarquia_de_participantes(sec, d_sec):
+    tipos = [l.split(" ")[0] for l in sec.construir(d_sec)[0].texto.splitlines() if l.split(" ")[0] in
+             ("actor", "boundary", "control", "entity", "database")]
+    assert tipos == ["actor", "actor", "boundary", "control", "database"]
+
+
 def test_destruir(sec, d_sec):
     c = d_sec["contenido"]
     c["participantes"].append({"nombre": "Sesion", "tipo": "entity"})
@@ -453,7 +459,12 @@ def test_base_que_no_va_al_final():
 
 
 def test_actor_secundario_despues_del_control():
-    texto = ('@startuml\nactor A\nboundary "Pantalla Pagos" as UI\ncontrol "Control Pagos" as CTRL\nactor Administrador\n'
+    texto = '@startuml\nactor A\nboundary "Pantalla Pagos" as UI\ncontrol "Control Pagos" as CTRL\nactor Administrador\n@enduml\n'
+    assert ("P7-ORDEN", v.ERROR) in reglas(texto, v.SECUENCIA)
+
+
+def test_actor_secundario_junto_al_iniciador():
+    texto = ('@startuml\nactor A\nactor Administrador\nboundary "Pantalla Pagos" as UI\ncontrol "Control Pagos" as CTRL\n'
              'database "BD SGI" as BD\nA -> UI : Pagar\nUI -> CTRL : pagar()\nCTRL -> BD : insertar pago\nBD --> CTRL : OK\n'
              'CTRL --> UI : pago exitoso\nUI --> A : "Pago registrado"\nUI -> Administrador : Notificar el pago\n@enduml\n')
     assert v.analizar(texto, v.SECUENCIA) == []
